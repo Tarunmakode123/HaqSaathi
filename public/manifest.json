@@ -1,0 +1,10 @@
+{
+  "name": "HaqSaathi — Companion for Your Rights",
+  "short_name": "HaqSaathi",
+  "description": "Voice-first AI welfare guide helping Indian families claim eligible schemes safely and offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "orientation": "portrait"
+}
