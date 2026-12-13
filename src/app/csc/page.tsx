@@ -3,19 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { BarChart3, ShieldCheck, Users } from "lucide-react";
 import { DemoNotice } from "@/components/DemoNotice";
+import { useLanguage } from "@/context/LanguageContext";
+import { STRINGS } from "@/i18n/strings";
 import { CSCHandoffRecord } from "@/types/haqsaathi";
-
-const ANALYTICS_DEMO_NOTICE = {
-  en: "Sample data for demonstration. Live district counts will come from anonymised pilot usage.",
-  hi: "डेमो के लिए नमूना डेटा। वास्तविक जिला आंकड़े पायलट उपयोग से आएंगे।",
-  mr: "डेमोसाठी नमुना डेटा. प्रत्यक्ष जिल्हा आकडेवारी पायलट वापरातून येईल.",
-};
-
-const QUEUE_DEMO_NOTICE = {
-  en: "Demo-only handoff queue. Real CSC routing is planned for district pilot partners.",
-  hi: "केवल डेमो सहायता कतार। वास्तविक CSC रूटिंग जिला पायलट में जोड़ी जाएगी।",
-  mr: "फक्त डेमो मदत रांग. प्रत्यक्ष CSC रूटिंग जिल्हा पायलटमध्ये जोडले जाईल.",
-};
 
 interface DistrictStat {
   state: string;
@@ -26,6 +16,7 @@ interface DistrictStat {
 }
 
 export default function CscDashboardPage() {
+  const { language } = useLanguage();
   const [handoffs, setHandoffs] = useState<CSCHandoffRecord[]>([]);
   const [stats, setStats] = useState<DistrictStat[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,28 +33,28 @@ export default function CscDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-2">
-        <div className="flex items-center gap-2.5">
-          <Users className="h-6 w-6 text-teal-700" />
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-2">
+        <div className="flex items-start gap-2.5">
+          <Users className="h-6 w-6 shrink-0 text-teal-700 mt-0.5" />
           <h1 className="text-xl font-bold text-slate-900">
-            CSC Operator Handoff Queue & District Awareness Insights
+            {STRINGS.csc_title[language]}
           </h1>
         </div>
         <p className="text-sm text-slate-600">
-          Pre-filled citizen summaries allow Common Service Centre (CSC) operators to assist citizens faster without asking them to repeat their story. Zero Aadhaar, bank, or OTP data is ever stored.
+          {STRINGS.csc_subtitle[language]}
         </p>
       </section>
 
       {/* Anonymous District Awareness Gap Analytics */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-teal-700" />
+          <BarChart3 className="h-5 w-5 shrink-0 text-teal-700" />
           <h2 className="text-base font-bold text-slate-900">
-            Anonymous District Awareness Analytics (Sample Data)
+            {STRINGS.csc_analytics_heading[language]}
           </h2>
         </div>
 
-        <DemoNotice messages={ANALYTICS_DEMO_NOTICE} />
+        <DemoNotice messages={STRINGS.csc_analytics_notice} />
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((row) => (
@@ -78,13 +69,15 @@ export default function CscDashboardPage() {
                 {row.district}
               </p>
               <p className="text-xs text-slate-700">
-                Citizens served: <strong>{row.sessions}</strong>
+                {STRINGS.csc_citizens_served[language]}{" "}
+                <strong>{row.sessions}</strong>
               </p>
               <p className="text-xs text-slate-700">
-                Avg schemes matched: <strong>{row.avgMatched}</strong>
+                {STRINGS.csc_avg_matched[language]}{" "}
+                <strong>{row.avgMatched}</strong>
               </p>
               <p className="text-xs text-teal-800 font-semibold">
-                CSC handoffs: {row.cscHandoffs}
+                {STRINGS.csc_handoffs_count[language]} {row.cscHandoffs}
               </p>
             </div>
           ))}
@@ -92,21 +85,23 @@ export default function CscDashboardPage() {
       </section>
 
       {/* CSC Handoff Queue */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-900">
-            Recent CSC Case Summaries (Demo Queue)
+            {STRINGS.csc_queue_heading[language]}
           </h2>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
             <ShieldCheck className="h-4 w-4" />
-            PII-Free Summaries
+            {STRINGS.csc_pii_free[language]}
           </span>
         </div>
 
-        <DemoNotice messages={QUEUE_DEMO_NOTICE} />
+        <DemoNotice messages={STRINGS.csc_queue_notice} />
 
         {loading ? (
-          <p className="text-sm text-slate-500">Loading handoff queue...</p>
+          <p className="text-sm text-slate-500">
+            {STRINGS.csc_loading[language]}
+          </p>
         ) : (
           <div className="space-y-3">
             {handoffs.map((item) => (
@@ -125,16 +120,20 @@ export default function CscDashboardPage() {
                 <p className="text-slate-800">{item.reason}</p>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-600">
                   <span className="rounded bg-slate-100 px-2 py-0.5">
-                    Age: {item.profileSummary.ageBand}
+                    {STRINGS.csc_age_label[language]} {item.profileSummary.ageBand}
                   </span>
                   <span className="rounded bg-slate-100 px-2 py-0.5">
-                    Occupation: {item.profileSummary.occupation}
+                    {STRINGS.csc_occupation_label[language]}{" "}
+                    {item.profileSummary.occupation}
                   </span>
                   <span className="rounded bg-slate-100 px-2 py-0.5">
-                    Income: {item.profileSummary.incomeBand}
+                    {STRINGS.csc_income_label[language]}{" "}
+                    {item.profileSummary.incomeBand}
                   </span>
                   <span className="rounded bg-slate-100 px-2 py-0.5">
-                    Candidate Schemes: {item.candidateSchemes.join(", ") || "General Check"}
+                    {STRINGS.csc_candidates_label[language]}{" "}
+                    {item.candidateSchemes.join(", ") ||
+                      STRINGS.csc_general_check[language]}
                   </span>
                 </div>
               </div>

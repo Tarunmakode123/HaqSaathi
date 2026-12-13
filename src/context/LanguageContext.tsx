@@ -23,11 +23,37 @@ const BROWSER_LANG: Record<Language, string> = {
 };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("hi");
+  const [language, setLanguageState] = useState<Language>("hi");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechNotice, setSpeechNotice] = useState("");
 
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+    try {
+      localStorage.setItem("haqsaathi_lang", lang);
+    } catch {
+      // Ignore storage errors
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+  };
+
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("haqsaathi_lang");
+      if (saved === "en" || saved === "hi" || saved === "mr") {
+        setLanguageState(saved);
+        document.documentElement.lang = saved;
+      } else {
+        document.documentElement.lang = "hi";
+      }
+    } catch {
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = "hi";
+      }
+    }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }

@@ -3,17 +3,12 @@
 import React, { useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { STRINGS } from "@/i18n/strings";
 import { Language } from "@/types/haqsaathi";
 
 interface VoiceRecorderButtonProps {
   onTranscript: (text: string) => void;
 }
-
-const LABELS: Record<Language, { start: string; stop: string; listening: string }> = {
-  en: { start: "Speak Now", stop: "Stop", listening: "Listening..." },
-  hi: { start: "बोलकर बताएं", stop: "रुकें", listening: "सुन रहा हूँ..." },
-  mr: { start: "बोलून सांगा", stop: "थांबा", listening: "ऐकत आहे..." },
-};
 
 const SPEECH_LANG: Record<Language, string> = {
   en: "en-IN",
@@ -27,8 +22,6 @@ export function VoiceRecorderButton({ onTranscript }: VoiceRecorderButtonProps) 
   const [processing, setProcessing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-
-  const t = LABELS[language];
 
   const startRecording = async () => {
     try {
@@ -132,12 +125,12 @@ export function VoiceRecorderButton({ onTranscript }: VoiceRecorderButtonProps) 
       {recording ? (
         <>
           <Square className="h-4 w-4" />
-          {t.stop} ({t.listening})
+          {STRINGS.voice_stop[language]} ({STRINGS.voice_listening[language]})
         </>
       ) : (
         <>
           <Mic className="h-4 w-4" />
-          {processing ? "..." : t.start}
+          {processing ? "..." : STRINGS.voice_start[language]}
         </>
       )}
     </button>
@@ -152,8 +145,7 @@ export function SpeakButton({
   label?: string;
 }) {
   const { speakText, isSpeaking, language } = useLanguage();
-  const defaultLabel =
-    language === "hi" ? "सुनें" : language === "mr" ? "ऐका" : "Listen";
+  const defaultLabel = STRINGS.common_listen[language];
 
   return (
     <button
