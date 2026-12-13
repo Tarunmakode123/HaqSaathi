@@ -125,6 +125,7 @@ export default function HomePage() {
   const [freeText, setFreeText] = useState("");
   const [confirmationMsg, setConfirmationMsg] = useState("");
   const [intakeNotice, setIntakeNotice] = useState("");
+  const [inferredFields, setInferredFields] = useState<string[]>([]);
   const [piiWarning, setPiiWarning] = useState("");
   const [profile, setProfile] = useState<CitizenProfile>(DEFAULT_PROFILE);
   const [matches, setMatches] = useState<EligibilityResult[] | null>(null);
@@ -163,6 +164,7 @@ export default function HomePage() {
       }
       if (data.fallbackNotice) setIntakeNotice(data.fallbackNotice);
       if (data.piiWarning) setPiiWarning(data.piiWarning);
+      setInferredFields(Array.isArray(data.inferredFields) ? data.inferredFields : []);
       if (data.extracted) {
         setProfile((prev) => ({ ...prev, ...data.extracted }));
       }
@@ -458,11 +460,27 @@ export default function HomePage() {
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               State
+              {inferredFields.includes("state") && (
+                <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                  {language === "hi"
+                    ? "अनुमानित — जांचें"
+                    : language === "mr"
+                    ? "अंदाजे — तपासा"
+                    : "We guessed this, please check"}
+                </span>
+              )}
             </label>
             <select
               value={profile.state}
-              onChange={(e) => setProfile({ ...profile, state: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              onChange={(e) => {
+                setProfile({ ...profile, state: e.target.value });
+                setInferredFields((prev) => prev.filter((f) => f !== "state"));
+              }}
+              className={`w-full rounded-lg border px-3 py-2 text-sm ${
+                inferredFields.includes("state")
+                  ? "border-amber-400 bg-amber-50/40"
+                  : "border-slate-300"
+              }`}
             >
               <option value="Maharashtra">Maharashtra</option>
               <option value="Madhya Pradesh">Madhya Pradesh</option>

@@ -4,6 +4,7 @@ import { rateLimiter } from "./rate-limit";
 import { POST as assistantPost } from "@/app/api/assistant/route";
 import { POST as letterPost } from "@/app/api/letter/explain/route";
 import { POST as sttPost } from "@/app/api/speech/stt/route";
+import { deterministicExtract } from "./gemini";
 import { scanAndSanitizePii } from "./pii-guard";
 import { synthesizeWithSarvam } from "./speech";
 
@@ -175,5 +176,25 @@ describe("API Safety, Rate Limiting, Input Limits & Fallbacks", () => {
     expect(otpResult.hasSensitivePii).toBe(true);
     expect(otpResult.detectedTypes).toContain("otp");
     expect(otpResult.sanitizedText).toContain("[REDACTED-OTP]");
+  });
+
+  it("deterministicExtract handles Marathi/Hindi widowhood, Devanagari cities, gendered verbs, and farm labour", () => {
+    const mrWidow = deterministicExtract("माझे मिस्टर गेले, मी नागपूरमध्ये राहते आणि शेतात मजुरी करते.");
+    expect(mrWidow.maritalStatus).toBe("widowed");
+    expect(mrWidow.gender).toBe("female");
+    expect(mrWidow.state).toBe("Maharashtra");
+    expect(mrWidow.occupation).toBe("daily_wage");
+
+    const hiFather = deterministicExtract("मेरी बेटी है, मैं भोपाल में रहता हूँ और ठेला लगाता हूँ।");
+    expect(hiFather.gender).toBe("male");
+    expect(hiFather.state).toBe("Madhya Pradesh");
+    expect(hiFather.occupation).toBe("street_vendor");
+    expect(hiFather.hasGirlChild).toBe(true);
+
+    const hiWidowDeceased = deterministicExtract("मेरे पति का देहांत हो गया, उम्र ६२ साल, वर्धा।");
+    expect(hiWidowDeceased.maritalStatus).toBe("widowed");
+    expect(hiWidowDeceased.gender).toBe("female");
+    expect(hiWidowDeceased.age).toBe(62);
+    expect(hiWidowDeceased.state).toBe("Maharashtra");
   });
 });

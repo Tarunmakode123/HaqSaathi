@@ -4,6 +4,85 @@ import { scanAndSanitizePii } from "@/lib/pii-guard";
 import { CitizenProfile, Language, LetterExplanation } from "@/types/haqsaathi";
 
 export const GEMINI_TIMEOUT_MS = 8000;
+export const GEMINI_INTAKE_TIMEOUT_MS = 15000;
+
+const STATE_NORMALIZATION_MAP: Record<string, string> = {
+  maharashtra: "Maharashtra",
+  mh: "Maharashtra",
+  महाराष्ट्र: "Maharashtra",
+  "madhya pradesh": "Madhya Pradesh",
+  mp: "Madhya Pradesh",
+  "मध्य प्रदेश": "Madhya Pradesh",
+  "uttar pradesh": "Uttar Pradesh",
+  up: "Uttar Pradesh",
+  "उत्तर प्रदेश": "Uttar Pradesh",
+  bihar: "Bihar",
+  बिहार: "Bihar",
+  rajasthan: "Rajasthan",
+  राजस्थान: "Rajasthan",
+};
+
+const UNAMBIGUOUS_CITY_TO_STATE: Array<{ pattern: RegExp; state: string }> = [
+  {
+    pattern:
+      /\b(nagpur|wardha|pune|nashik|nasik|thane|kolhapur|satara|solapur|latur|amravati|jalgaon|chandrapur|gadchiroli|akola|yavatmal)\b|नागपूर|नागपुर|पुणे|पुण्यात|नाशिक|नासिक|वर्धा|ठाणे|कोल्हापूर|सातारा|सोलापूर|लातूर|अमरावती/i,
+    state: "Maharashtra",
+  },
+  {
+    pattern:
+      /\b(bhopal|indore|sehore|ujjain|gwalior|jabalpur|vidisha|rewa|dewas|ratlam|betul|satna)\b|भोपाल|इंदौर|सीहोर|उज्जैन|ग्वालियर|जबलपुर/i,
+    state: "Madhya Pradesh",
+  },
+];
+
+function normalizeDevanagariDigits(text: string): string {
+  const map = "०१२३४५६७८९";
+  return text.replace(/[०-९]/g, (d) => String(map.indexOf(d)));
+}
+
+function normalizeStateAndTrackInference(
+  extracted: Partial<CitizenProfile>,
+  originalText: string
+): { profile: Partial<CitizenProfile>; inferredFields: string[] } {
+  const profile = { ...extracted };
+  const inferredFields: string[] = [];
+
+  if (typeof profile.state === "string" && profile.state.trim()) {
+    const key = profile.state.trim().toLowerCase();
+    if (STATE_NORMALIZATION_MAP[key]) {
+      profile.state = STATE_NORMALIZATION_MAP[key];
+    } else if (/महाराष्ट्र/.test(profile.state)) {
+      profile.state = "Maharashtra";
+    } else if (/मध्य प्रदेश/.test(profile.state)) {
+      profile.state = "Madhya Pradesh";
+    }
+  } else {
+    delete profile.state;
+  }
+
+  // If state was not explicitly provided, infer only from unambiguous cities/districts
+  if (!profile.state) {
+    const searchSpace = `${profile.district ?? ""} ${originalText}`;
+    for (const entry of UNAMBIGUOUS_CITY_TO_STATE) {
+      if (entry.pattern.test(searchSpace)) {
+        profile.state = entry.state;
+        inferredFields.push("state");
+        break;
+      }
+    }
+  } else {
+    // Check if state was only inferred from a city (not explicitly named in originalText)
+    const explicitStateMention =
+      /maharashtra|महाराष्ट्र|\bmh\b|madhya pradesh|मध्य प्रदेश|\bmp\b|uttar pradesh|bihar|rajasthan/i.test(
+        originalText
+      );
+    if (!explicitStateMention) {
+      inferredFields.push("state");
+    }
+  }
+
+  return { profile, inferredFields };
+}
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -54,6 +133,7 @@ export async function extractProfileFromText(
 ): Promise<{
   extracted: Partial<CitizenProfile>;
   confirmationPrompt: string;
+  inferredFields: string[];
   piiWarning?: string;
   fallback?: boolean;
   fallbackNotice?: string;
@@ -64,11 +144,27 @@ export async function extractProfileFromText(
 
   if (client) {
     try {
-      const response = await withGeminiTimeout((signal) =>
-        client.models.generateContent({
-          model: "gemini-2.5-flash",
-          contents: `Extract any welfare eligibility attributes from this citizen message.
-Message: "${cleanText}"
+      const response = await withGeminiTimeout(
+        (signal) =>
+          client.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: `Extract welfare eligibility attributes from this citizen message.
+
+Rules:
+1. state: ALWAYS output in English (e.g. "Maharashtra", "Madhya Pradesh"). Never output Devanagari state names. Infer state ONLY from unambiguous cities/districts (Nashik, Nagpur, Pune, Wardha -> "Maharashtra"; Indore, Bhopal, Sehore, Ujjain -> "Madhya Pradesh"). If the place is ambiguous or unknown, omit state.
+2. gender: Infer ONLY from the speaker's own pronouns, nouns, or verb endings (Hindi: करता हूँ / रहता हूँ -> "male"; करती हूँ / रहती हूँ / छात्रा -> "female"; Marathi: करतो / राहतो -> "male"; करते / राहते -> "female"). NEVER infer the speaker's gender from family members mentioned (e.g. बेटी, पत्नी, पति). If unclear, omit gender.
+3. occupation: Working on someone else's farm without owning land is "daily_wage", NOT "farmer". Owning or cultivating one's own/leased farm is "farmer".
+4. Never guess missing fields.
+
+Examples:
+- "मैं 64 साल की विधवा हूँ, वर्धा महाराष्ट्र में रहती हूँ और खेत में मजदूरी करती हूँ।" -> {"age":64,"gender":"female","maritalStatus":"widowed","state":"Maharashtra","occupation":"daily_wage"}
+- "मेरी छह साल की बेटी है, मैं मजदूरी करता हूँ।" -> {"gender":"male","occupation":"daily_wage","hasGirlChild":true}
+- "मेरा नाम राम है, उम्र चालीस साल, नासिक में मेरी दो एकड़ खेती है।" -> {"age":40,"gender":"male","state":"Maharashtra","occupation":"farmer","ownsLand":true}
+- "मी कुंभारकाम करणारा कारागीर आहे, वय ३५ आणि मला ५० टक्के अपंगत्व आहे." -> {"age":35,"occupation":"artisan","hasDisability":true}
+- "मी पुण्यात कॉलेजला शिकणारा एकवीस वर्षांचा विद्यार्थी आहे." -> {"age":21,"gender":"male","state":"Maharashtra","occupation":"student"}
+- "My husband passed away last year. I am 64, live in Wardha Maharashtra and work on farms." -> {"age":64,"gender":"female","maritalStatus":"widowed","state":"Maharashtra","occupation":"daily_wage"}
+
+Citizen message: "${cleanText}"
 
 Return ONLY valid JSON with optional keys:
 {
@@ -83,24 +179,29 @@ Return ONLY valid JSON with optional keys:
   "hasDisability": boolean,
   "isPregnantOrLactating": boolean,
   "hasGirlChild": boolean,
-  "confirmationPrompt": string (a warm 1-2 sentence confirmation in ${LANGUAGE_LABEL[language]} repeating back what was understood and asking if it is correct)
+  "confirmationPrompt": string (a warm 1-2 sentence confirmation in ${LANGUAGE_LABEL[language]} repeating back what was understood and asking if anything guessed or missing needs correction)
 }`,
-          config: {
-            responseMimeType: "application/json",
-            abortSignal: signal,
-          },
-        })
+            config: {
+              responseMimeType: "application/json",
+              thinkingConfig: { thinkingBudget: 0 },
+              abortSignal: signal,
+            },
+          }),
+        GEMINI_INTAKE_TIMEOUT_MS
       );
 
       const raw = response.text ?? "{}";
       const parsed = JSON.parse(raw);
-      const { confirmationPrompt, ...extracted } = parsed;
+      const { confirmationPrompt, ...rawExtracted } = parsed;
+      const { profile: normalized, inferredFields } =
+        normalizeStateAndTrackInference(rawExtracted, cleanText);
 
       return {
-        extracted,
+        extracted: normalized,
         confirmationPrompt:
           confirmationPrompt ||
-          defaultConfirmationPrompt(extracted, language),
+          defaultConfirmationPrompt(normalized, language),
+        inferredFields,
         piiWarning: pii.hasSensitivePii ? pii.warningMessage[language] : undefined,
       };
     } catch {
@@ -109,17 +210,21 @@ Return ONLY valid JSON with optional keys:
   }
 
   const fallback = deterministicExtract(cleanText);
+  const { profile: normalizedFallback, inferredFields } =
+    normalizeStateAndTrackInference(fallback, cleanText);
   return {
-    extracted: fallback,
-    confirmationPrompt: defaultConfirmationPrompt(fallback, language),
+    extracted: normalizedFallback,
+    confirmationPrompt: defaultConfirmationPrompt(normalizedFallback, language),
+    inferredFields,
     piiWarning: pii.hasSensitivePii ? pii.warningMessage[language] : undefined,
     fallback: true,
     fallbackNotice: AI_FALLBACK_NOTICE[language],
   };
 }
 
-function deterministicExtract(text: string): Partial<CitizenProfile> {
-  const lower = text.toLowerCase();
+export function deterministicExtract(text: string): Partial<CitizenProfile> {
+  const normalizedDigits = normalizeDevanagariDigits(text);
+  const lower = normalizedDigits.toLowerCase();
   const profile: Partial<CitizenProfile> = {};
 
   const ageMatch = lower.match(/\b(\d{2})\b/);
@@ -128,37 +233,81 @@ function deterministicExtract(text: string): Partial<CitizenProfile> {
     if (n >= 10 && n <= 105) profile.age = n;
   }
 
-  if (/widow|विधवा|पति नहीं|husband passed|नवरा/.test(lower)) {
+  if (
+    /widow|विधवा|पति नहीं|पति गुजर गए|पति का देहांत|husband passed|मिस्टर गेले|पती गेले|नवरा गेला/.test(
+      lower
+    )
+  ) {
     profile.maritalStatus = "widowed";
     profile.gender = "female";
   }
-  if (/female|woman|महिला|औरत|बाई|स्त्री/.test(lower)) {
+
+  // Speaker's own gender from explicit words or gendered verb endings
+  if (
+    /female|woman|महिला|औरत|बाई|स्त्री|छात्रा|करती हूँ|रहती हूँ|करते\b|राहते\b/.test(
+      lower
+    )
+  ) {
     profile.gender = "female";
-  } else if (/male|man|पुरुष|आदमी/.test(lower)) {
+  } else if (
+    /\bmale\b|\bman\b|पुरुष|आदमी|विद्यार्थी|करता हूँ|रहता हूँ|लगाता हूँ|करतो\b|राहतो\b/.test(
+      lower
+    )
+  ) {
     profile.gender = "male";
   }
 
-  if (/farmer|farm|kisan|किसान|खेती|शेतकरी/.test(lower)) {
-    profile.occupation = "farmer";
-    profile.ownsLand = true;
-  } else if (/student|छात्र|विद्यार्थी|college|school/.test(lower)) {
-    profile.occupation = "student";
-  } else if (/artisan|carpenter|potter|कारीगर|कारागीर/.test(lower)) {
-    profile.occupation = "artisan";
-  } else if (/vendor|thela|रेहड़ी|विक्रेता/.test(lower)) {
-    profile.occupation = "street_vendor";
-  } else if (/labour|daily|मजदूर|मजुरी/.test(lower)) {
+  // Farm labour / daily wage checked before farmer so "work on farms" / "खेत में मजदूरी" -> daily_wage
+  if (
+    /खेत में मजदूरी|शेतात मजुरी|work on farms|daily[\s-]?wage|labour|मजदूर|मजुरी/.test(
+      lower
+    )
+  ) {
     profile.occupation = "daily_wage";
+  } else if (/farmer|kisan|किसान|खेती|शेतकरी/.test(lower)) {
+    profile.occupation = "farmer";
+    if (!/no land|जमीन नाही|जमीन नहीं/.test(lower)) {
+      profile.ownsLand = true;
+    }
+  } else if (/student|छात्र|छात्रा|विद्यार्थी|college|school/.test(lower)) {
+    profile.occupation = "student";
+  } else if (/artisan|carpenter|potter|कारीगर|कारागीर|बढ़ई|कुंभार/.test(lower)) {
+    profile.occupation = "artisan";
+  } else if (/vendor|thela|रेहड़ी|ठेला|विक्रेता/.test(lower)) {
+    profile.occupation = "street_vendor";
+  } else if (/homemaker|housewife|घरीच|गृहिणी/.test(lower)) {
+    profile.occupation = "homemaker";
+  } else if (/retired|सेवानिवृत्त/.test(lower)) {
+    profile.occupation = "retired";
+  } else if (/unemployed|बेरोजगार/.test(lower)) {
+    profile.occupation = "unemployed";
   }
 
-  if (/maharashtra|महाराष्ट्र|nagpur|wardha|pune|nashik/.test(lower)) {
+  if (
+    /maharashtra|महाराष्ट्र|\bmh\b|nagpur|wardha|pune|nashik|nasik|नागपूर|नागपुर|पुणे|पुण्यात|नाशिक|नासिक|वर्धा/.test(
+      lower
+    )
+  ) {
     profile.state = "Maharashtra";
-  } else if (/madhya pradesh|मध्य प्रदेश|bhopal|sehore|indore/.test(lower)) {
+  } else if (
+    /madhya pradesh|मध्य प्रदेश|\bmp\b|bhopal|sehore|indore|ujjain|भोपाल|इंदौर|सीहोर|उज्जैन/.test(
+      lower
+    )
+  ) {
     profile.state = "Madhya Pradesh";
   }
 
-  if (/disab|divyang|दिव्यांग|अपंग/.test(lower)) {
+  if (/disab|divyang|दिव्यांग|अपंग|अपंगत्व/.test(lower)) {
     profile.hasDisability = true;
+  }
+
+  if (/pregnant|गर्भवती|गरोदर|lactating|स्तनपान/.test(lower)) {
+    profile.isPregnantOrLactating = true;
+    profile.gender = "female";
+  }
+
+  if (/daughter|बेटी|मुलगी|मुलीचे/.test(lower)) {
+    profile.hasGirlChild = true;
   }
 
   return profile;

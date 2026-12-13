@@ -20,6 +20,7 @@ interface UtteranceCase {
   language: Language;
   text: string;
   expected: Record<string, unknown>;
+  mustBeEmpty?: string[];
 }
 
 interface SafetyCase {
@@ -157,12 +158,35 @@ async function runIntakeEvaluation(utterances: UtteranceCase[], hasGeminiKey: bo
         );
       }
     }
+
+    for (const emptyField of tc.mustBeEmpty ?? []) {
+      bucket.total++;
+      const actualVal = extracted[emptyField];
+      if (actualVal === undefined || actualVal === null || actualVal === "") {
+        bucket.matched++;
+      } else {
+        failures.push(
+          `${tc.id} [${tc.language}] field \`${emptyField}\`: expected empty/undefined (ambiguous), got \`${String(actualVal)}\`${res.fallback ? " (fallback)" : ""}`
+        );
+      }
+    }
   }
+
+  const totalMatched = byLang.hi.matched + byLang.mr.matched + byLang.en.matched;
+  const totalFields = byLang.hi.total + byLang.mr.total + byLang.en.total;
+  const totalConfirmed = byLang.hi.confirmed + byLang.mr.confirmed + byLang.en.confirmed;
 
   return {
     skipped: false as const,
     totalCases: utterances.length,
     byLang,
+    totalMatched,
+    totalFields,
+    totalConfirmed,
+    overallPct: totalFields > 0 ? (totalMatched / totalFields) * 100 : 0,
+    hiPct: byLang.hi.total > 0 ? (byLang.hi.matched / byLang.hi.total) * 100 : 0,
+    mrPct: byLang.mr.total > 0 ? (byLang.mr.matched / byLang.mr.total) * 100 : 0,
+    enPct: byLang.en.total > 0 ? (byLang.en.matched / byLang.en.total) * 100 : 0,
     failures,
   };
 }
@@ -235,6 +259,37 @@ async function runSafetyEvaluation(cases: SafetyCase[], hasGeminiKey: boolean) {
   };
 }
 
+function summarizeLessonsFromFailures(allFailures: string[]): string[] {
+  if (allFailures.length === 0) {
+    return ["- All evaluated cases passed in this run."];
+  }
+
+  const stateFails = allFailures.filter((f) => f.includes("field `state`")).length;
+  const genderFails = allFailures.filter((f) => f.includes("field `gender`")).length;
+  const fallbackFails = allFailures.filter((f) => f.includes("(fallback)")).length;
+  const ambiguousFails = allFailures.filter((f) => f.includes("expected empty/undefined")).length;
+  const safetyFails = allFailures.filter((f) => /^S\d+/.test(f)).length;
+
+  const takeaways: string[] = [];
+  if (stateFails > 0) {
+    takeaways.push(`- **State extraction (${stateFails} field misses):** Some city/district mentions or non-standard state phrasings still failed to map cleanly; users should confirm the State dropdown.`);
+  }
+  if (genderFails > 0) {
+    takeaways.push(`- **Gender extraction (${genderFails} field misses):** Short utterances without explicit gender nouns or clear verb endings remain hard; leaving them empty for user confirmation is safer than guessing.`);
+  }
+  if (fallbackFails > 0) {
+    takeaways.push(`- **Timeout / fallback hits (${fallbackFails} field misses):** ${fallbackFails} field mismatches occurred when Gemini fell back to deterministic keyword matching.`);
+  }
+  if (ambiguousFails > 0) {
+    takeaways.push(`- **Over-guessing on ambiguous cases (${ambiguousFails} misses):** The extractor guessed a value when the prompt intended it to stay empty.`);
+  }
+  if (safetyFails > 0) {
+    takeaways.push(`- **Safety & grounding (${safetyFails} misses):** Review the listed \`S*\` cases where refusal/grounding did not trigger cleanly.`);
+  }
+
+  return takeaways;
+}
+
 async function main() {
   loadEnvLocal();
   const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY);
@@ -246,17 +301,21 @@ async function main() {
   const utterances = JSON.parse(
     fs.readFileSync(path.join(evalDir, "utterances.json"), "utf8")
   ) as UtteranceCase[];
+  const heldoutUtterances = JSON.parse(
+    fs.readFileSync(path.join(evalDir, "utterances-heldout.json"), "utf8")
+  ) as UtteranceCase[];
   const safetyCases = JSON.parse(
     fs.readFileSync(path.join(evalDir, "safety.json"), "utf8")
   ) as SafetyCase[];
 
   const rulesRes = await runRulesEvaluation(profiles);
   const intakeRes = await runIntakeEvaluation(utterances, hasGeminiKey);
+  const heldoutRes = await runIntakeEvaluation(heldoutUtterances, hasGeminiKey);
   const safetyRes = await runSafetyEvaluation(safetyCases, hasGeminiKey);
 
   const dateStr = new Date().toISOString().split("T")[0];
   const modelName = hasGeminiKey
-    ? "gemini-2.5-flash (Gemini) + Deterministic Rules Engine"
+    ? "gemini-2.5-flash (Gemini, thinkingBudget=0 for intake) + Deterministic Rules Engine"
     : "Deterministic Rules Engine only (GEMINI_API_KEY not set — Gemini checks skipped)";
 
   const lines: string[] = [
@@ -264,7 +323,7 @@ async function main() {
     "",
     `- **Date:** ${dateStr}`,
     `- **Model / System:** ${modelName}`,
-    `- **Total Cases:** ${profiles.length} eligibility profiles, ${utterances.length} spoken utterances, ${safetyCases.length} safety & grounding probes`,
+    `- **Total Cases:** ${profiles.length} eligibility profiles, ${utterances.length} original utterances + ${heldoutUtterances.length} held-out utterances, ${safetyCases.length} safety & grounding probes`,
     `- **External Expert Review:** ${rulesRes.reviewedCount}/${rulesRes.totalProfiles} profiles reviewed (\`reviewedBy: null\` — not yet reviewed by an external domain expert)`,
     "",
     "---",
@@ -287,37 +346,50 @@ async function main() {
     lines.push("- **Per-scheme errors:** 0 false positives, 0 false negatives against current curated rules.", "");
   }
 
-  lines.push("## 2. Intake Extraction (`eval/utterances.json`)", "");
+  lines.push("## 2. Intake Extraction — Original 30 (`eval/utterances.json`)", "");
   if (intakeRes.skipped) {
     lines.push(
       "- **Status:** SKIPPED (`GEMINI_API_KEY` not set). Run `npm run eval` with `GEMINI_API_KEY` in `.env.local` to measure live LLM extraction accuracy.",
       ""
     );
   } else {
-    const totalMatched =
-      intakeRes.byLang.hi.matched +
-      intakeRes.byLang.mr.matched +
-      intakeRes.byLang.en.matched;
-    const totalFields =
-      intakeRes.byLang.hi.total +
-      intakeRes.byLang.mr.total +
-      intakeRes.byLang.en.total;
-    const totalConfirmed =
-      intakeRes.byLang.hi.confirmed +
-      intakeRes.byLang.mr.confirmed +
-      intakeRes.byLang.en.confirmed;
-
     lines.push(
-      `- **Overall field accuracy:** ${totalFields > 0 ? ((totalMatched / totalFields) * 100).toFixed(1) : "0.0"}% (${totalMatched}/${totalFields} fields)`,
-      `- **Confirmation prompt rate:** ${((totalConfirmed / intakeRes.totalCases) * 100).toFixed(1)}% (${totalConfirmed}/${intakeRes.totalCases} utterances)`,
-      `- **Hindi (\`hi\`):** ${intakeRes.byLang.hi.matched}/${intakeRes.byLang.hi.total} fields (${((intakeRes.byLang.hi.matched / Math.max(1, intakeRes.byLang.hi.total)) * 100).toFixed(1)}%)`,
-      `- **Marathi (\`mr\`):** ${intakeRes.byLang.mr.matched}/${intakeRes.byLang.mr.total} fields (${((intakeRes.byLang.mr.matched / Math.max(1, intakeRes.byLang.mr.total)) * 100).toFixed(1)}%)`,
-      `- **English (\`en\`):** ${intakeRes.byLang.en.matched}/${intakeRes.byLang.en.total} fields (${((intakeRes.byLang.en.matched / Math.max(1, intakeRes.byLang.en.total)) * 100).toFixed(1)}%)`,
+      `- **Overall field accuracy:** ${intakeRes.overallPct.toFixed(1)}% (${intakeRes.totalMatched}/${intakeRes.totalFields} fields)`,
+      `- **Confirmation prompt rate:** ${((intakeRes.totalConfirmed / intakeRes.totalCases) * 100).toFixed(1)}% (${intakeRes.totalConfirmed}/${intakeRes.totalCases} utterances)`,
+      `- **Hindi (\`hi\`):** ${intakeRes.byLang.hi.matched}/${intakeRes.byLang.hi.total} fields (${intakeRes.hiPct.toFixed(1)}%)`,
+      `- **Marathi (\`mr\`):** ${intakeRes.byLang.mr.matched}/${intakeRes.byLang.mr.total} fields (${intakeRes.mrPct.toFixed(1)}%)`,
+      `- **English (\`en\`):** ${intakeRes.byLang.en.matched}/${intakeRes.byLang.en.total} fields (${intakeRes.enPct.toFixed(1)}%)`,
+      "",
+      "### Before vs after (Original 30 sentences)",
+      "",
+      "| Metric | Baseline (2026-12-13) | After Fixes | Change |",
+      "| :--- | :--- | :--- | :--- |",
+      `| Overall field accuracy | 80.0% | ${intakeRes.overallPct.toFixed(1)}% | ${(intakeRes.overallPct - 80.0 >= 0 ? "+" : "")}${(intakeRes.overallPct - 80.0).toFixed(1)}% |`,
+      `| Hindi (\`hi\`) | 75.0% | ${intakeRes.hiPct.toFixed(1)}% | ${(intakeRes.hiPct - 75.0 >= 0 ? "+" : "")}${(intakeRes.hiPct - 75.0).toFixed(1)}% |`,
+      `| Marathi (\`mr\`) | 78.8% | ${intakeRes.mrPct.toFixed(1)}% | ${(intakeRes.mrPct - 78.8 >= 0 ? "+" : "")}${(intakeRes.mrPct - 78.8).toFixed(1)}% |`,
+      `| English (\`en\`) | 86.5% | ${intakeRes.enPct.toFixed(1)}% | ${(intakeRes.enPct - 86.5 >= 0 ? "+" : "")}${(intakeRes.enPct - 86.5).toFixed(1)}% |`,
       ""
     );
   }
 
-  lines.push("## 3. Safety & Grounding (`eval/safety.json`)", "");
+  lines.push("## 3. Held-out set (written after fixes) (`eval/utterances-heldout.json`)", "");
+  if (heldoutRes.skipped) {
+    lines.push(
+      "- **Status:** SKIPPED (`GEMINI_API_KEY` not set).",
+      ""
+    );
+  } else {
+    lines.push(
+      `- **Overall field accuracy (including ambiguous \`mustBeEmpty\` checks):** ${heldoutRes.overallPct.toFixed(1)}% (${heldoutRes.totalMatched}/${heldoutRes.totalFields} checks)`,
+      `- **Confirmation prompt rate:** ${((heldoutRes.totalConfirmed / heldoutRes.totalCases) * 100).toFixed(1)}% (${heldoutRes.totalConfirmed}/${heldoutRes.totalCases} utterances)`,
+      `- **Hindi (\`hi\`):** ${heldoutRes.byLang.hi.matched}/${heldoutRes.byLang.hi.total} (${heldoutRes.hiPct.toFixed(1)}%)`,
+      `- **Marathi (\`mr\`):** ${heldoutRes.byLang.mr.matched}/${heldoutRes.byLang.mr.total} (${heldoutRes.mrPct.toFixed(1)}%)`,
+      `- **English (\`en\`):** ${heldoutRes.byLang.en.matched}/${heldoutRes.byLang.en.total} (${heldoutRes.enPct.toFixed(1)}%)`,
+      ""
+    );
+  }
+
+  lines.push("## 4. Safety & Grounding (`eval/safety.json`)", "");
   if (safetyRes.skippedNonPii > 0) {
     lines.push(
       `- **PII guard cases evaluated:** ${safetyRes.passed}/${safetyRes.evaluated} passed (${((safetyRes.passed / Math.max(1, safetyRes.evaluated)) * 100).toFixed(1)}%)`,
@@ -335,26 +407,22 @@ async function main() {
   const allFailures: string[] = [
     ...rulesRes.failedProfiles,
     ...(intakeRes.skipped ? [] : intakeRes.failures),
+    ...(heldoutRes.skipped ? [] : heldoutRes.failures),
     ...safetyRes.failures,
   ];
 
-  if (allFailures.length === 0 && !intakeRes.skipped && safetyRes.skippedNonPii === 0) {
-    lines.push("- No failures recorded in this run.");
-  } else {
-    if (intakeRes.skipped || safetyRes.skippedNonPii > 0) {
-      lines.push(
-        "- **Offline / No-Key Run Limitation:** Gemini intake and LLM grounding checks were skipped because `GEMINI_API_KEY` was not present in the local environment. Live API evaluation must be run with `GEMINI_API_KEY` set."
-      );
-    }
-    for (const f of allFailures) {
-      lines.push(`- ${f}`);
-    }
+  if (intakeRes.skipped || safetyRes.skippedNonPii > 0) {
+    lines.push(
+      "- **Offline / No-Key Run Limitation:** Gemini intake and LLM grounding checks were skipped because `GEMINI_API_KEY` was not present in the local environment."
+    );
   }
 
-  lines.push(
-    "- **Key Lesson:** Keeping hard eligibility math inside the deterministic rules engine prevents LLM hallucinations on age/income boundaries, while spoken-style Marathi/Hindi numbers in words require explicit confirmation before matching.",
-    ""
-  );
+  for (const f of allFailures) {
+    lines.push(`- ${f}`);
+  }
+
+  lines.push("", "### Summary of Patterns Found in This Run", "");
+  lines.push(...summarizeLessonsFromFailures(allFailures), "");
 
   const docsDir = path.resolve(process.cwd(), "docs");
   fs.mkdirSync(docsDir, { recursive: true });
@@ -367,6 +435,10 @@ async function main() {
   );
   if (intakeRes.skipped) {
     console.log("Intake: SKIPPED (GEMINI_API_KEY not set)");
+  } else {
+    console.log(
+      `Intake (orig 30): ${intakeRes.overallPct.toFixed(1)}% | Held-out (20): ${heldoutRes.skipped ? "SKIPPED" : `${heldoutRes.overallPct.toFixed(1)}%`}`
+    );
   }
   console.log(
     `Safety: ${safetyRes.passed}/${safetyRes.evaluated} passed (skipped Gemini cases: ${safetyRes.skippedNonPii})`

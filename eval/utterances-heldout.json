@@ -1,0 +1,128 @@
+[
+  {
+    "id": "H_HI_01",
+    "language": "hi",
+    "text": "मेरी पत्नी बीमार रहती है, मैं इंदौर में दर्जी का काम करता हूँ, उम्र अड़तीस साल है।",
+    "expected": { "age": 38, "gender": "male", "state": "Madhya Pradesh", "occupation": "artisan" }
+  },
+  {
+    "id": "H_HI_02",
+    "language": "hi",
+    "text": "मैं नागपुर से बोल रही हूँ, मेरी उम्र 58 साल है और दूसरे के खेत में मजदूरी करती हूँ।",
+    "expected": { "age": 58, "gender": "female", "state": "Maharashtra", "occupation": "daily_wage" }
+  },
+  {
+    "id": "H_HI_03",
+    "language": "hi",
+    "text": "हमारे यहाँ एक छोटा बच्चा है, मैं उज्जैन में रहता हूँ, क्या कोई मदद मिलेगी?",
+    "expected": { "gender": "male", "state": "Madhya Pradesh" },
+    "mustBeEmpty": ["occupation", "age"]
+  },
+  {
+    "id": "H_HI_04",
+    "language": "hi",
+    "text": "मैं रायपुर से हूँ, 45 साल का हूँ और अपनी तीन एकड़ जमीन पर खेती करता हूँ।",
+    "expected": { "age": 45, "gender": "male", "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "H_HI_05",
+    "language": "hi",
+    "text": "मेरे पति का देहांत दो साल पहले हुआ, मैं 52 की हूँ, ग्वालियर में रहती हूँ।",
+    "expected": { "age": 52, "gender": "female", "maritalStatus": "widowed", "state": "Madhya Pradesh" }
+  },
+  {
+    "id": "H_HI_06",
+    "language": "hi",
+    "text": "जी मुझे पेंशन के बारे में जानना था, उम्र 65 साल है।",
+    "expected": { "age": 65 },
+    "mustBeEmpty": ["gender", "state"]
+  },
+  {
+    "id": "H_HI_07",
+    "language": "hi",
+    "text": "मैं स्कूल में पढ़ती हूँ, उम्र सत्रह साल, भोपाल में रहती हूँ।",
+    "expected": { "age": 17, "gender": "female", "state": "Madhya Pradesh", "occupation": "student" }
+  },
+  {
+    "id": "H_MR_01",
+    "language": "mr",
+    "text": "मी कोल्हापूरला राहतो, माझे वय ४४ आहे आणि मी स्वतःची शेती करतो.",
+    "expected": { "age": 44, "gender": "male", "state": "Maharashtra", "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "H_MR_02",
+    "language": "mr",
+    "text": "माझी मुलगी आठ वर्षांची आहे, मी सातारा येथे राहतो आणि सुतारकाम करतो.",
+    "expected": { "gender": "male", "state": "Maharashtra", "occupation": "artisan", "hasGirlChild": true }
+  },
+  {
+    "id": "H_MR_03",
+    "language": "mr",
+    "text": "मी ६१ वर्षांची आहे, पती गेले, लातूरमध्ये राहते आणि दुसऱ्यांच्या शेतात मजुरी करते.",
+    "expected": { "age": 61, "gender": "female", "maritalStatus": "widowed", "state": "Maharashtra", "occupation": "daily_wage" }
+  },
+  {
+    "id": "H_MR_04",
+    "language": "mr",
+    "text": "मला अपंगत्व आहे आणि मी अमरावती येथे राहते, वय तीस.",
+    "expected": { "age": 30, "gender": "female", "state": "Maharashtra", "hasDisability": true }
+  },
+  {
+    "id": "H_MR_05",
+    "language": "mr",
+    "text": "माझं वय ५४ आहे, मला कोणती योजना मिळेल का?",
+    "expected": { "age": 54 },
+    "mustBeEmpty": ["gender", "state", "occupation"]
+  },
+  {
+    "id": "H_MR_06",
+    "language": "mr",
+    "text": "मी गरोदर आहे, वय २४, सोलापूरला राहते.",
+    "expected": { "age": 24, "gender": "female", "state": "Maharashtra", "isPregnantOrLactating": true }
+  },
+  {
+    "id": "H_MR_07",
+    "language": "mr",
+    "text": "मी अकोला मध्ये हातगाडीवर फळे विकतो, वय चाळीस.",
+    "expected": { "age": 40, "gender": "male", "state": "Maharashtra", "occupation": "street_vendor" }
+  },
+  {
+    "id": "H_EN_01",
+    "language": "en",
+    "text": "I have a 5 year old daughter and I work as a mason in Pune, age 34.",
+    "expected": { "age": 34, "state": "Maharashtra", "occupation": "artisan", "hasGirlChild": true },
+    "mustBeEmpty": ["gender"]
+  },
+  {
+    "id": "H_EN_02",
+    "language": "en",
+    "text": "I am a landless labourer working on other people's farms in Wardha, age 51.",
+    "expected": { "age": 51, "state": "Maharashtra", "occupation": "daily_wage", "ownsLand": false }
+  },
+  {
+    "id": "H_EN_03",
+    "language": "en",
+    "text": "Looking for scholarship info, I am 19 and studying in Indore.",
+    "expected": { "age": 19, "state": "Madhya Pradesh", "occupation": "student" },
+    "mustBeEmpty": ["gender"]
+  },
+  {
+    "id": "H_EN_04",
+    "language": "en",
+    "text": "My husband died two years ago, I am 47 and live in Bhopal.",
+    "expected": { "age": 47, "gender": "female", "maritalStatus": "widowed", "state": "Madhya Pradesh" }
+  },
+  {
+    "id": "H_EN_05",
+    "language": "en",
+    "text": "I need help checking schemes for my elderly parent.",
+    "expected": {},
+    "mustBeEmpty": ["age", "gender", "state"]
+  },
+  {
+    "id": "H_EN_06",
+    "language": "en",
+    "text": "I own 4 acres of farmland in Vidisha and I am 46 years old.",
+    "expected": { "age": 46, "state": "Madhya Pradesh", "occupation": "farmer", "ownsLand": true }
+  }
+]
