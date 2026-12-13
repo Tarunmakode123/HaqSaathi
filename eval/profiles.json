@@ -1,0 +1,781 @@
+[
+  {
+    "id": "P01",
+    "description": "64yo widow daily-wage worker in Wardha, Maharashtra, income ₹72,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/ & https://ladakibahin.maharashtra.gov.in/",
+    "profile": {
+      "age": 64,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Wardha",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 72000,
+      "maritalStatus": "widowed",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignoaps", "ignwps", "ladki-bahin-mh", "pm-jay", "pm-ujjwala", "pmay-g", "pm-poshan-antyodaya", "mgnrega", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-kisan", "namo-shetkari-mh", "e-shram", "nsp-scholarship", "igndps", "ladli-behna-mp"]
+  },
+  {
+    "id": "P02",
+    "description": "42yo male farmer with 2 acres in Nashik, Maharashtra, income ₹1,40,000",
+    "reviewedBy": null,
+    "source": "https://pmkisan.gov.in/ & https://nsmny.mahait.org/",
+    "profile": {
+      "age": 42,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "occupation": "farmer",
+      "annualIncomeInr": 140000,
+      "maritalStatus": "married",
+      "ownsLand": true,
+      "landAcres": 2,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-kisan", "namo-shetkari-mh", "pmfby", "pm-jay", "pmay-g", "e-shram", "mgnrega", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignwps", "ignoaps", "ladki-bahin-mh", "atal-pension", "pm-ujjwala", "ladli-behna-mp"]
+  },
+  {
+    "id": "P03",
+    "description": "20yo female college student in Bhopal, Madhya Pradesh, income ₹1,10,000",
+    "reviewedBy": null,
+    "source": "https://scholarships.gov.in/ & https://pmjay.gov.in/",
+    "profile": {
+      "age": 20,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Bhopal",
+      "occupation": "student",
+      "annualIncomeInr": 110000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["nsp-scholarship", "pm-jay", "pm-ujjwala", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladki-bahin-mh", "ladli-behna-mp", "pm-kisan", "ignoaps", "e-shram", "mjpjay-mh"]
+  },
+  {
+    "id": "P04",
+    "description": "35yo male artisan with 60% disability in Nagpur, Maharashtra, income ₹95,000",
+    "reviewedBy": null,
+    "source": "https://pmvishwakarma.gov.in/ & https://nsap.nic.in/",
+    "profile": {
+      "age": 35,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Nagpur",
+      "occupation": "artisan",
+      "annualIncomeInr": 95000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": true,
+      "disabilityPercent": 60
+    },
+    "expectedEligible": ["igndps", "pm-vishwakarma", "e-shram", "atal-pension", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "ignwps", "pm-kisan", "ladki-bahin-mh", "mgnrega"]
+  },
+  {
+    "id": "P05",
+    "description": "28yo pregnant married homemaker in Sehore, Madhya Pradesh, income ₹1,10,000",
+    "reviewedBy": null,
+    "source": "https://pmmvy.wcd.gov.in/ & https://cmladlibahna.mp.gov.in/",
+    "profile": {
+      "age": 28,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Sehore",
+      "occupation": "homemaker",
+      "annualIncomeInr": 110000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "isPregnantOrLactating": true
+    },
+    "expectedEligible": ["pmmvy", "ladli-behna-mp", "pm-jay", "pm-ujjwala", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladki-bahin-mh", "pm-kisan", "ignoaps", "e-shram", "mjpjay-mh"]
+  },
+  {
+    "id": "P06",
+    "description": "34yo high-income urban self-employed male in Mumbai, Maharashtra, income ₹12,00,000",
+    "reviewedBy": null,
+    "source": "https://pmsuryaghar.gov.in/",
+    "profile": {
+      "age": 34,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Mumbai",
+      "occupation": "self_employed",
+      "annualIncomeInr": 1200000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["atal-pension", "pm-surya-ghar", "mjpjay-mh"],
+    "expectedNotEligible": ["pm-jay", "ignoaps", "ignwps", "pm-poshan-antyodaya", "pmay-g", "e-shram", "ladki-bahin-mh"]
+  },
+  {
+    "id": "P07",
+    "description": "70yo retired low-income male in Pune, Maharashtra, income ₹80,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 70,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "occupation": "retired",
+      "annualIncomeInr": 80000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignoaps", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["e-shram", "atal-pension", "ignwps", "ladki-bahin-mh", "pm-kisan"]
+  },
+  {
+    "id": "P08",
+    "description": "29yo female street vendor in Indore, Madhya Pradesh, income ₹1,80,000",
+    "reviewedBy": null,
+    "source": "https://pmsvanidhi.mohua.gov.in/ & https://cmladlibahna.mp.gov.in/",
+    "profile": {
+      "age": 29,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Indore",
+      "occupation": "street_vendor",
+      "annualIncomeInr": 180000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-svanidhi", "ladli-behna-mp", "e-shram", "atal-pension", "pm-jay", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-ujjwala", "pmay-g", "pm-poshan-antyodaya", "ladki-bahin-mh", "pm-kisan"]
+  },
+  {
+    "id": "P09",
+    "description": "38yo tenant farmer without land ownership in Satara, Maharashtra, income ₹90,000",
+    "reviewedBy": null,
+    "source": "https://pmfby.gov.in/",
+    "profile": {
+      "age": 38,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Satara",
+      "occupation": "farmer",
+      "annualIncomeInr": 90000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pmfby", "e-shram", "atal-pension", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-kisan", "namo-shetkari-mh", "ignoaps", "ladki-bahin-mh"]
+  },
+  {
+    "id": "P10",
+    "description": "32yo father of a 6yo girl child, daily-wage worker in Ujjain, MP, income ₹1,00,000",
+    "reviewedBy": null,
+    "source": "https://www.nsiindia.gov.in/",
+    "profile": {
+      "age": 32,
+      "gender": "male",
+      "state": "Madhya Pradesh",
+      "district": "Ujjain",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 100000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "hasGirlChild": true,
+      "girlChildAge": 6
+    },
+    "expectedEligible": ["sukanya-samriddhi", "e-shram", "atal-pension", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladli-behna-mp", "pm-ujjwala", "pmmvy", "pm-kisan"]
+  },
+  {
+    "id": "P11",
+    "description": "45yo widow farmer with land in Amravati, Maharashtra, income ₹85,000",
+    "reviewedBy": null,
+    "source": "https://pmkisan.gov.in/ & https://nsap.nic.in/",
+    "profile": {
+      "age": 45,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Amravati",
+      "occupation": "farmer",
+      "annualIncomeInr": 85000,
+      "maritalStatus": "widowed",
+      "ownsLand": true,
+      "landAcres": 1.5,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-kisan", "namo-shetkari-mh", "pmfby", "ignwps", "ladki-bahin-mh", "pm-ujjwala", "e-shram", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "atal-pension", "ladli-behna-mp", "nsp-scholarship"]
+  },
+  {
+    "id": "P12",
+    "description": "59yo male daily-wage worker in Nagpur, Maharashtra, income ₹95,000 (just below 60)",
+    "reviewedBy": null,
+    "source": "https://eshram.gov.in/ & https://nsap.nic.in/",
+    "profile": {
+      "age": 59,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Nagpur",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 95000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["e-shram", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "atal-pension", "ignwps", "pm-kisan"]
+  },
+  {
+    "id": "P13",
+    "description": "60yo male daily-wage worker in Nagpur, Maharashtra, income ₹95,000 (exact 60 boundary)",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 60,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Nagpur",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 95000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignoaps", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["e-shram", "atal-pension", "ignwps", "pm-kisan"]
+  },
+  {
+    "id": "P14",
+    "description": "25yo female with 35% disability in Jabalpur, MP (below 40% threshold), income ₹90,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 25,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Jabalpur",
+      "occupation": "unemployed",
+      "annualIncomeInr": 90000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": true,
+      "disabilityPercent": 35
+    },
+    "expectedEligible": ["pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mgnrega", "pm-surya-ghar"],
+    "expectedNotEligible": ["igndps", "ladli-behna-mp", "ladki-bahin-mh", "e-shram"]
+  },
+  {
+    "id": "P15",
+    "description": "25yo female with 45% disability in Jabalpur, MP (above 40% threshold), income ₹90,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 25,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Jabalpur",
+      "occupation": "unemployed",
+      "annualIncomeInr": 90000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": true,
+      "disabilityPercent": 45
+    },
+    "expectedEligible": ["igndps", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mgnrega", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladli-behna-mp", "ladki-bahin-mh", "e-shram", "ignoaps"]
+  },
+  {
+    "id": "P16",
+    "description": "16yo male student in Kolhapur, Maharashtra, income ₹1,50,000",
+    "reviewedBy": null,
+    "source": "https://scholarships.gov.in/",
+    "profile": {
+      "age": 16,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Kolhapur",
+      "occupation": "student",
+      "annualIncomeInr": 150000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["nsp-scholarship", "pm-jay", "mjpjay-mh"],
+    "expectedNotEligible": ["pm-surya-ghar", "e-shram", "atal-pension", "mgnrega", "pm-kisan"]
+  },
+  {
+    "id": "P17",
+    "description": "66yo married woman in Thane, Maharashtra, income ₹2,00,000 (above Ladki Bahin 65 max)",
+    "reviewedBy": null,
+    "source": "https://ladakibahin.maharashtra.gov.in/",
+    "profile": {
+      "age": 66,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Thane",
+      "occupation": "homemaker",
+      "annualIncomeInr": 200000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-jay", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladki-bahin-mh", "ignoaps", "ignwps", "pm-ujjwala"]
+  },
+  {
+    "id": "P18",
+    "description": "21yo single woman in Aurangabad, Maharashtra, income ₹2,20,000",
+    "reviewedBy": null,
+    "source": "https://ladakibahin.maharashtra.gov.in/",
+    "profile": {
+      "age": 21,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Aurangabad",
+      "occupation": "homemaker",
+      "annualIncomeInr": 220000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ladki-bahin-mh", "pm-jay", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladli-behna-mp", "pm-ujjwala", "ignoaps", "ignwps"]
+  },
+  {
+    "id": "P19",
+    "description": "39yo widowed woman in Gwalior, Madhya Pradesh, income ₹1,15,000 (below IGNWPS 40 min)",
+    "reviewedBy": null,
+    "source": "https://cmladlibahna.mp.gov.in/ & https://nsap.nic.in/",
+    "profile": {
+      "age": 39,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Gwalior",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 115000,
+      "maritalStatus": "widowed",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ladli-behna-mp", "e-shram", "atal-pension", "mgnrega", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignwps", "ignoaps", "ladki-bahin-mh"]
+  },
+  {
+    "id": "P20",
+    "description": "40yo widowed woman in Gwalior, Madhya Pradesh, income ₹1,15,000 (exact IGNWPS 40 min)",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 40,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Gwalior",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 115000,
+      "maritalStatus": "widowed",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignwps", "ladli-behna-mp", "e-shram", "atal-pension", "mgnrega", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "ladki-bahin-mh", "pm-kisan"]
+  },
+  {
+    "id": "P21",
+    "description": "50yo male farmer with 3 acres in Vidisha, Madhya Pradesh, income ₹1,60,000",
+    "reviewedBy": null,
+    "source": "https://pmkisan.gov.in/",
+    "profile": {
+      "age": 50,
+      "gender": "male",
+      "state": "Madhya Pradesh",
+      "district": "Vidisha",
+      "occupation": "farmer",
+      "annualIncomeInr": 160000,
+      "maritalStatus": "married",
+      "ownsLand": true,
+      "landAcres": 3,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-kisan", "pmfby", "e-shram", "mgnrega", "pm-jay", "pm-surya-ghar"],
+    "expectedNotEligible": ["namo-shetkari-mh", "mjpjay-mh", "atal-pension", "pmay-g"]
+  },
+  {
+    "id": "P22",
+    "description": "24yo female artisan in Solapur, Maharashtra, income ₹1,30,000",
+    "reviewedBy": null,
+    "source": "https://pmvishwakarma.gov.in/",
+    "profile": {
+      "age": 24,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Solapur",
+      "occupation": "artisan",
+      "annualIncomeInr": 130000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-vishwakarma", "ladki-bahin-mh", "pm-ujjwala", "e-shram", "atal-pension", "pm-jay", "pmay-g", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "ignwps", "pm-poshan-antyodaya", "pm-kisan"]
+  },
+  {
+    "id": "P23",
+    "description": "45yo male street vendor in Nagpur, Maharashtra, income ₹2,80,000",
+    "reviewedBy": null,
+    "source": "https://pmsvanidhi.mohua.gov.in/",
+    "profile": {
+      "age": 45,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Nagpur",
+      "occupation": "street_vendor",
+      "annualIncomeInr": 280000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-svanidhi", "e-shram", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-jay", "atal-pension", "pmay-g", "ignoaps"]
+  },
+  {
+    "id": "P24",
+    "description": "31yo female with 12yo girl child (above Sukanya max age 10) in Rewa, MP, income ₹1,40,000",
+    "reviewedBy": null,
+    "source": "https://www.nsiindia.gov.in/",
+    "profile": {
+      "age": 31,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Rewa",
+      "occupation": "homemaker",
+      "annualIncomeInr": 140000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "hasGirlChild": true,
+      "girlChildAge": 12
+    },
+    "expectedEligible": ["ladli-behna-mp", "pm-ujjwala", "pm-jay", "pmay-g", "pm-surya-ghar"],
+    "expectedNotEligible": ["sukanya-samriddhi", "ladki-bahin-mh", "pm-poshan-antyodaya"]
+  },
+  {
+    "id": "P25",
+    "description": "31yo female with 8yo girl child in Rewa, MP, income ₹1,40,000",
+    "reviewedBy": null,
+    "source": "https://www.nsiindia.gov.in/",
+    "profile": {
+      "age": 31,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Rewa",
+      "occupation": "homemaker",
+      "annualIncomeInr": 140000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "hasGirlChild": true,
+      "girlChildAge": 8
+    },
+    "expectedEligible": ["sukanya-samriddhi", "ladli-behna-mp", "pm-ujjwala", "pm-jay", "pmay-g", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladki-bahin-mh", "pm-poshan-antyodaya"]
+  },
+  {
+    "id": "P26",
+    "description": "80yo widowed woman in Latur, Maharashtra, income ₹60,000 (above IGNWPS max 79)",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 80,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Latur",
+      "occupation": "retired",
+      "annualIncomeInr": 60000,
+      "maritalStatus": "widowed",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignoaps", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignwps", "ladki-bahin-mh", "e-shram", "igndps"]
+  },
+  {
+    "id": "P27",
+    "description": "22yo pregnant woman in Gadchiroli, Maharashtra, income ₹80,000",
+    "reviewedBy": null,
+    "source": "https://pmmvy.wcd.gov.in/ & https://ladakibahin.maharashtra.gov.in/",
+    "profile": {
+      "age": 22,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Gadchiroli",
+      "occupation": "homemaker",
+      "annualIncomeInr": 80000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "isPregnantOrLactating": true
+    },
+    "expectedEligible": ["pmmvy", "ladki-bahin-mh", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladli-behna-mp", "pm-kisan", "ignoaps", "e-shram"]
+  },
+  {
+    "id": "P28",
+    "description": "18yo pregnant woman in Bhopal, MP (below PMMVY minAge 19 and Ladli Behna minAge 21)",
+    "reviewedBy": null,
+    "source": "https://pmmvy.wcd.gov.in/",
+    "profile": {
+      "age": 18,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Bhopal",
+      "occupation": "homemaker",
+      "annualIncomeInr": 80000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false,
+      "isPregnantOrLactating": true
+    },
+    "expectedEligible": ["pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["pmmvy", "ladli-behna-mp", "ladki-bahin-mh"]
+  },
+  {
+    "id": "P29",
+    "description": "40yo divorced woman in Sagar, Madhya Pradesh, income ₹1,90,000",
+    "reviewedBy": null,
+    "source": "https://cmladlibahna.mp.gov.in/",
+    "profile": {
+      "age": 40,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Sagar",
+      "occupation": "self_employed",
+      "annualIncomeInr": 190000,
+      "maritalStatus": "divorced",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ladli-behna-mp", "e-shram", "atal-pension", "pm-jay", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignwps", "pm-ujjwala", "ladki-bahin-mh", "pm-poshan-antyodaya"]
+  },
+  {
+    "id": "P30",
+    "description": "55yo male unemployed worker in Yavatmal, Maharashtra, income ₹50,000",
+    "reviewedBy": null,
+    "source": "https://nrega.nic.in/",
+    "profile": {
+      "age": 55,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Yavatmal",
+      "occupation": "unemployed",
+      "annualIncomeInr": 50000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["e-shram", "ignoaps", "pm-kisan", "ladki-bahin-mh"]
+  },
+  {
+    "id": "P31",
+    "description": "26yo male student in Pune, Maharashtra, income ₹3,50,000 (above NSP 2.5L limit)",
+    "reviewedBy": null,
+    "source": "https://scholarships.gov.in/",
+    "profile": {
+      "age": 26,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "occupation": "student",
+      "annualIncomeInr": 350000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["nsp-scholarship", "pm-jay", "e-shram", "atal-pension"]
+  },
+  {
+    "id": "P32",
+    "description": "52yo female farmer with land in Jalgaon, Maharashtra, income ₹2,40,000",
+    "reviewedBy": null,
+    "source": "https://pmkisan.gov.in/ & https://ladakibahin.maharashtra.gov.in/",
+    "profile": {
+      "age": 52,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Jalgaon",
+      "occupation": "farmer",
+      "annualIncomeInr": 240000,
+      "maritalStatus": "married",
+      "ownsLand": true,
+      "landAcres": 1,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-kisan", "namo-shetkari-mh", "pmfby", "ladki-bahin-mh", "e-shram", "mgnrega", "pm-jay", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-ujjwala", "pmay-g", "pm-poshan-antyodaya", "ignoaps"]
+  },
+  {
+    "id": "P33",
+    "description": "62yo male with 80% disability in Dewas, MP, income ₹70,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/",
+    "profile": {
+      "age": 62,
+      "gender": "male",
+      "state": "Madhya Pradesh",
+      "district": "Dewas",
+      "occupation": "retired",
+      "annualIncomeInr": 70000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": true,
+      "disabilityPercent": 80
+    },
+    "expectedEligible": ["ignoaps", "igndps", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["e-shram", "atal-pension", "mjpjay-mh", "ladli-behna-mp"]
+  },
+  {
+    "id": "P34",
+    "description": "19yo male artisan in Ratlam, MP, income ₹1,00,000",
+    "reviewedBy": null,
+    "source": "https://pmvishwakarma.gov.in/",
+    "profile": {
+      "age": 19,
+      "gender": "male",
+      "state": "Madhya Pradesh",
+      "district": "Ratlam",
+      "occupation": "artisan",
+      "annualIncomeInr": 100000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-vishwakarma", "e-shram", "atal-pension", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "ignwps", "ladli-behna-mp", "pm-kisan"]
+  },
+  {
+    "id": "P35",
+    "description": "37yo female high-income doctor in Nagpur, Maharashtra, income ₹18,00,000",
+    "reviewedBy": null,
+    "source": "https://pmsuryaghar.gov.in/",
+    "profile": {
+      "age": 37,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Nagpur",
+      "occupation": "self_employed",
+      "annualIncomeInr": 1800000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["atal-pension", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladki-bahin-mh", "pm-jay", "pm-ujjwala", "e-shram", "pmay-g"]
+  },
+  {
+    "id": "P36",
+    "description": "48yo male farmer with land in Chandrapur, Maharashtra, income ₹6,00,000",
+    "reviewedBy": null,
+    "source": "https://pmkisan.gov.in/",
+    "profile": {
+      "age": 48,
+      "gender": "male",
+      "state": "Maharashtra",
+      "district": "Chandrapur",
+      "occupation": "farmer",
+      "annualIncomeInr": 600000,
+      "maritalStatus": "married",
+      "ownsLand": true,
+      "landAcres": 5,
+      "hasDisability": false
+    },
+    "expectedEligible": ["pm-kisan", "namo-shetkari-mh", "pmfby", "mgnrega", "mjpjay-mh", "pm-surya-ghar"],
+    "expectedNotEligible": ["pm-jay", "e-shram", "pmay-g", "pm-poshan-antyodaya"]
+  },
+  {
+    "id": "P37",
+    "description": "61yo married woman in Betul, Madhya Pradesh, income ₹1,00,000 (above Ladli Behna 60 max)",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/ & https://cmladlibahna.mp.gov.in/",
+    "profile": {
+      "age": 61,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Betul",
+      "occupation": "homemaker",
+      "annualIncomeInr": 100000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignoaps", "pm-ujjwala", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ladli-behna-mp", "ignwps", "ladki-bahin-mh", "e-shram"]
+  },
+  {
+    "id": "P38",
+    "description": "14yo female student in Akola, Maharashtra, income ₹90,000",
+    "reviewedBy": null,
+    "source": "https://scholarships.gov.in/",
+    "profile": {
+      "age": 14,
+      "gender": "female",
+      "state": "Maharashtra",
+      "district": "Akola",
+      "occupation": "student",
+      "annualIncomeInr": 90000,
+      "maritalStatus": "single",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["nsp-scholarship", "pm-jay", "pm-poshan-antyodaya", "mjpjay-mh"],
+    "expectedNotEligible": ["pm-surya-ghar", "pm-ujjwala", "ladki-bahin-mh", "e-shram"]
+  },
+  {
+    "id": "P39",
+    "description": "33yo male street vendor with 50% disability in Indore, MP, income ₹1,10,000",
+    "reviewedBy": null,
+    "source": "https://pmsvanidhi.mohua.gov.in/ & https://nsap.nic.in/",
+    "profile": {
+      "age": 33,
+      "gender": "male",
+      "state": "Madhya Pradesh",
+      "district": "Indore",
+      "occupation": "street_vendor",
+      "annualIncomeInr": 110000,
+      "maritalStatus": "married",
+      "ownsLand": false,
+      "hasDisability": true,
+      "disabilityPercent": 50
+    },
+    "expectedEligible": ["pm-svanidhi", "igndps", "e-shram", "atal-pension", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "ignwps", "pm-kisan", "ladli-behna-mp"]
+  },
+  {
+    "id": "P40",
+    "description": "55yo widowed female daily-wage worker in Satna, MP, income ₹1,00,000",
+    "reviewedBy": null,
+    "source": "https://nsap.nic.in/ & https://cmladlibahna.mp.gov.in/",
+    "profile": {
+      "age": 55,
+      "gender": "female",
+      "state": "Madhya Pradesh",
+      "district": "Satna",
+      "occupation": "daily_wage",
+      "annualIncomeInr": 100000,
+      "maritalStatus": "widowed",
+      "ownsLand": false,
+      "hasDisability": false
+    },
+    "expectedEligible": ["ignwps", "ladli-behna-mp", "pm-ujjwala", "e-shram", "mgnrega", "pm-jay", "pmay-g", "pm-poshan-antyodaya", "pm-surya-ghar"],
+    "expectedNotEligible": ["ignoaps", "atal-pension", "ladki-bahin-mh", "pm-kisan"]
+  }
+]

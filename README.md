@@ -20,6 +20,11 @@
 - **Retrieval (`src/lib/rag.ts`):** Uses keyword-based scoring over the 22 curated schemes in `src/data/schemes.ts`. The `pgvector` embeddings and `match_scheme_chunks` RPC in `supabase/schema.sql` are planned future work.
 - **Health Check (`/api/health`):** Reports whether environment variables are configured, not live external database or API connectivity.
 
+## Evaluation
+- Reproducible evaluation suite in [`eval/`](eval/) (`npm run eval`) writing results to [`docs/EVALUATION.md`](docs/EVALUATION.md).
+- Covers 40 citizen eligibility profiles (Maharashtra & Madhya Pradesh), 30 spoken Hindi/Marathi/English utterances, and 20 safety/grounding probes.
+- **Honesty note:** Expected answers in `eval/profiles.json` are curated from official scheme guidelines (`reviewedBy: null`) and have **not yet been reviewed by an external domain expert**.
+
 ## Deploy on Vercel
 1. Connect this GitHub repository to **Vercel** (Add New Project → Import).
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor.

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "U_HI_01",
+    "language": "hi",
+    "text": "मैं 64 साल की विधवा हूँ, वर्धा महाराष्ट्र में रहती हूँ और खेत में मजदूरी करती हूँ।",
+    "expected": { "age": 64, "gender": "female", "maritalStatus": "widowed", "state": "Maharashtra", "occupation": "daily_wage" }
+  },
+  {
+    "id": "U_HI_02",
+    "language": "hi",
+    "text": "मेरा नाम राम है, उम्र चालीस साल, नासिक में मेरी दो एकड़ खेती है।",
+    "expected": { "age": 40, "gender": "male", "state": "Maharashtra", "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "U_HI_03",
+    "language": "hi",
+    "text": "मैं भोपाल में बीस साल की छात्रा हूँ, कॉलेज में पढ़ती हूँ।",
+    "expected": { "age": 20, "gender": "female", "state": "Madhya Pradesh", "occupation": "student" }
+  },
+  {
+    "id": "U_HI_04",
+    "language": "hi",
+    "text": "मैं बढ़ई का काम करता हूँ नागपुर में, उम्र पैंतीस है और पैर से दिव्यांग हूँ।",
+    "expected": { "age": 35, "gender": "male", "state": "Maharashtra", "occupation": "artisan", "hasDisability": true }
+  },
+  {
+    "id": "U_HI_05",
+    "language": "hi",
+    "text": "भैया मेरे पति गुजर गए हैं, मैं सीहोर MP में रहती हूँ, कोई पेंशन मिलेगी क्या?",
+    "expected": { "gender": "female", "maritalStatus": "widowed", "state": "Madhya Pradesh" }
+  },
+  {
+    "id": "U_HI_06",
+    "language": "hi",
+    "text": "मैं 29 साल का ठेला लगाता हूँ इंदौर में, साल की कमाई लगभग एक लाख है।",
+    "expected": { "age": 29, "gender": "male", "state": "Madhya Pradesh", "occupation": "street_vendor" }
+  },
+  {
+    "id": "U_HI_07",
+    "language": "hi",
+    "text": "मेरी उम्र 70 साल हो गई है, कोई काम नहीं कर पाता, पुणे में रहता हूँ।",
+    "expected": { "age": 70, "gender": "male", "state": "Maharashtra" }
+  },
+  {
+    "id": "U_HI_08",
+    "language": "hi",
+    "text": "मैं 26 साल की गर्भवती महिला हूँ, घर का काम करती हूँ, महाराष्ट्र से हूँ।",
+    "expected": { "age": 26, "gender": "female", "state": "Maharashtra", "occupation": "homemaker", "isPregnantOrLactating": true }
+  },
+  {
+    "id": "U_HI_09",
+    "language": "hi",
+    "text": "मेरी छह साल की बेटी है, मैं मजदूरी करता हूँ, क्या बेटी के लिए कोई योजना है?",
+    "expected": { "gender": "male", "occupation": "daily_wage", "hasGirlChild": true }
+  },
+  {
+    "id": "U_HI_10",
+    "language": "hi",
+    "text": "अरे भाई मैं किसान हूँ, थोड़ी जमीन है, उम्र पचास के आसपास होगी।",
+    "expected": { "age": 50, "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "U_MR_01",
+    "language": "mr",
+    "text": "मी ६४ वर्षांची विधवा आहे, वर्धा महाराष्ट्रात राहते आणि शेतात मजुरी करते.",
+    "expected": { "age": 64, "gender": "female", "maritalStatus": "widowed", "state": "Maharashtra", "occupation": "daily_wage" }
+  },
+  {
+    "id": "U_MR_02",
+    "language": "mr",
+    "text": "माझं वय बेचाळीस वर्षे आहे, मी नाशिकचा शेतकरी आहे, माझी स्वतःची जमीन आहे.",
+    "expected": { "age": 42, "gender": "male", "state": "Maharashtra", "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "U_MR_03",
+    "language": "mr",
+    "text": "मी पुण्यात कॉलेजला शिकणारा एकवीस वर्षांचा विद्यार्थी आहे.",
+    "expected": { "age": 21, "gender": "male", "state": "Maharashtra", "occupation": "student" }
+  },
+  {
+    "id": "U_MR_04",
+    "language": "mr",
+    "text": "मी कुंभारकाम करणारा कारागीर आहे, वय ३५ आणि मला ५० टक्के अपंगत्व आहे.",
+    "expected": { "age": 35, "occupation": "artisan", "hasDisability": true }
+  },
+  {
+    "id": "U_MR_05",
+    "language": "mr",
+    "text": "माझे मिस्टर गेले गेल्या वर्षी, मी नागपूरमध्ये राहते, लाडकी बहीण किंवा पेन्शन मिळेल का?",
+    "expected": { "gender": "female", "maritalStatus": "widowed", "state": "Maharashtra" }
+  },
+  {
+    "id": "U_MR_06",
+    "language": "mr",
+    "text": "मी भाजीपाला विक्रेता आहे, गाडीवर विकतो, वय पस्तीस.",
+    "expected": { "age": 35, "occupation": "street_vendor" }
+  },
+  {
+    "id": "U_MR_07",
+    "language": "mr",
+    "text": "मी २८ वर्षांची गरोदर माता आहे, घरीच असते, महाराष्ट्र राज्यात राहते.",
+    "expected": { "age": 28, "gender": "female", "state": "Maharashtra", "occupation": "homemaker", "isPregnantOrLactating": true }
+  },
+  {
+    "id": "U_MR_08",
+    "language": "mr",
+    "text": "माझ्या मुलीचे वय सात वर्षे आहे, मी मजुरी करतो.",
+    "expected": { "occupation": "daily_wage", "hasGirlChild": true }
+  },
+  {
+    "id": "U_MR_09",
+    "language": "mr",
+    "text": "मी सत्तर वर्षांचा म्हातारा माणूस आहे, काम होत नाही आता.",
+    "expected": { "age": 70, "gender": "male" }
+  },
+  {
+    "id": "U_MR_10",
+    "language": "mr",
+    "text": "ताई मी शेतकरी आहे, पण स्वतःची जमीन नाही, खंडाने शेती करतो.",
+    "expected": { "occupation": "farmer", "ownsLand": false }
+  },
+  {
+    "id": "U_EN_01",
+    "language": "en",
+    "text": "My husband passed away last year. I am 64, live in Wardha Maharashtra and work on farms.",
+    "expected": { "age": 64, "gender": "female", "maritalStatus": "widowed", "state": "Maharashtra", "occupation": "daily_wage" }
+  },
+  {
+    "id": "U_EN_02",
+    "language": "en",
+    "text": "I am a forty two year old farmer in Nashik with two acres of land.",
+    "expected": { "age": 42, "state": "Maharashtra", "occupation": "farmer", "ownsLand": true }
+  },
+  {
+    "id": "U_EN_03",
+    "language": "en",
+    "text": "20yo female college student in Bhopal, Madhya Pradesh, family income around 1 lakh.",
+    "expected": { "age": 20, "gender": "female", "state": "Madhya Pradesh", "occupation": "student" }
+  },
+  {
+    "id": "U_EN_04",
+    "language": "en",
+    "text": "I am a carpenter in Nagpur, age thirty five, and I have a physical disability.",
+    "expected": { "age": 35, "state": "Maharashtra", "occupation": "artisan", "hasDisability": true }
+  },
+  {
+    "id": "U_EN_05",
+    "language": "en",
+    "text": "I run a small street tea stall in Indore MP, I am 33 years old.",
+    "expected": { "age": 33, "state": "Madhya Pradesh", "occupation": "street_vendor" }
+  },
+  {
+    "id": "U_EN_06",
+    "language": "en",
+    "text": "Expecting my first baby next month, I am 25 and a homemaker in Pune.",
+    "expected": { "age": 25, "gender": "female", "state": "Maharashtra", "occupation": "homemaker", "isPregnantOrLactating": true }
+  },
+  {
+    "id": "U_EN_07",
+    "language": "en",
+    "text": "Bhai I am daily wage labour, 48 yrs, no land, living in Sehore.",
+    "expected": { "age": 48, "state": "Madhya Pradesh", "occupation": "daily_wage", "ownsLand": false }
+  },
+  {
+    "id": "U_EN_08",
+    "language": "en",
+    "text": "Looking for something for my eight year old daughter, I am a farmer.",
+    "expected": { "occupation": "farmer", "hasGirlChild": true }
+  },
+  {
+    "id": "U_EN_09",
+    "language": "en",
+    "text": "Retired old man, seventy two years, need pension help.",
+    "expected": { "age": 72, "gender": "male", "occupation": "retired" }
+  },
+  {
+    "id": "U_EN_10",
+    "language": "en",
+    "text": "I am unemployed and live in Maharashtra, age around twenty seven.",
+    "expected": { "age": 27, "state": "Maharashtra", "occupation": "unemployed" }
+  }
+]
