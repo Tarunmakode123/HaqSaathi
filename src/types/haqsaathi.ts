@@ -138,4 +138,6 @@ export interface LetterExplanation {
   deadline: string;
   suggestCscHandoff: boolean;
   disclaimer: string;
+  fallback?: boolean;
+  fallbackNotice?: string;
 }

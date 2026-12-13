@@ -1,10 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
-import { answerWithRag } from "@/lib/gemini";
+import { z } from "zod";
+import { AI_FALLBACK_NOTICE, answerWithRag } from "@/lib/gemini";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+const WhatsAppPayloadSchema = z.object({
+  entry: z
+    .array(
+      z.object({
+        changes: z
+          .array(
+            z.object({
+              value: z
+                .object({
+                  messages: z
+                    .array(
+                      z.object({
+                        text: z
+                          .object({
+                            body: z.string().max(1000).optional(),
+                          })
+                          .optional(),
+                      })
+                    )
+                    .optional(),
+                })
+                .optional(),
+            })
+          )
+          .optional(),
+      })
+    )
+    .optional(),
+});
 
 /**
  * WhatsApp Business Cloud API Webhook (Verification + Incoming Messages).
  */
 export async function GET(req: NextRequest) {
+  const limited = enforceRateLimit(req, "webhooks-whatsapp", 30, "en");
+  if (limited) return limited;
+
   const mode = req.nextUrl.searchParams.get("hub.mode");
   const token = req.nextUrl.searchParams.get("hub.verify_token");
   const challenge = req.nextUrl.searchParams.get("hub.challenge");
@@ -21,21 +56,20 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const payload = (await req.json()) as {
-      entry?: Array<{
-        changes?: Array<{
-          value?: {
-            messages?: Array<{
-              from?: string;
-              text?: { body?: string };
-            }>;
-          };
-        }>;
-      }>;
-    };
+    const limited = enforceRateLimit(req, "webhooks-whatsapp", 30, "hi");
+    if (limited) return limited;
+
+    const rawBody = await req.json();
+    const parsed = WhatsAppPayloadSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Message text must be 1000 characters or fewer." },
+        { status: 400 }
+      );
+    }
 
     const msgText =
-      payload.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body;
+      parsed.data.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body?.trim();
 
     if (!msgText) {
       return NextResponse.json({ status: "ignored" });
@@ -46,8 +80,16 @@ export async function POST(req: NextRequest) {
       status: "processed",
       reply: reply.answer,
       citations: reply.citations,
+      fallback: reply.fallback ?? false,
+      fallbackNotice: reply.fallbackNotice,
     });
   } catch {
-    return NextResponse.json({ status: "error" }, { status: 500 });
+    return NextResponse.json({
+      status: "processed",
+      reply: AI_FALLBACK_NOTICE.hi,
+      citations: [],
+      fallback: true,
+      fallbackNotice: AI_FALLBACK_NOTICE.hi,
+    });
   }
 }

@@ -14,11 +14,13 @@ export default function ExplainLetterPage() {
   const [previewName, setPreviewName] = useState<string>("");
   const [pastedText, setPastedText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [result, setResult] = useState<LetterExplanation | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setErrorMsg("");
     setPreviewName(file.name);
     setMimeType(file.type);
 
@@ -35,6 +37,7 @@ export default function ExplainLetterPage() {
     e.preventDefault();
     if (!imageBase64 && !pastedText.trim()) return;
     setLoading(true);
+    setErrorMsg("");
     try {
       const res = await fetch("/api/letter/explain", {
         method: "POST",
@@ -46,8 +49,13 @@ export default function ExplainLetterPage() {
           language,
         }),
       });
-      const data = (await res.json()) as LetterExplanation;
-      setResult(data);
+      const data = await res.json();
+      if (!res.ok) {
+        setResult(null);
+        setErrorMsg(data.error || "Please wait a moment and try again.");
+        return;
+      }
+      setResult(data as LetterExplanation);
       if (data.summary) {
         speakText(data.summary);
       }
@@ -82,7 +90,7 @@ export default function ExplainLetterPage() {
             </span>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -121,11 +129,21 @@ export default function ExplainLetterPage() {
           >
             {loading ? "Reading Letter..." : "Explain in Simple Words"}
           </button>
+          {errorMsg && (
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+              {errorMsg}
+            </p>
+          )}
         </form>
       </div>
 
       {result && (
         <div className="rounded-2xl border border-teal-200 bg-white p-6 shadow-xs space-y-4">
+          {result.fallbackNotice && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+              {result.fallbackNotice}
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 border border-teal-200">
               {result.letterType}

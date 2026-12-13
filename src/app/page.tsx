@@ -124,6 +124,7 @@ export default function HomePage() {
 
   const [freeText, setFreeText] = useState("");
   const [confirmationMsg, setConfirmationMsg] = useState("");
+  const [intakeNotice, setIntakeNotice] = useState("");
   const [piiWarning, setPiiWarning] = useState("");
   const [profile, setProfile] = useState<CitizenProfile>(DEFAULT_PROFILE);
   const [matches, setMatches] = useState<EligibilityResult[] | null>(null);
@@ -138,6 +139,7 @@ export default function HomePage() {
     citations: Array<{ schemeName: string; officialUrl: string; lastVerified: string }>;
     uncertain: boolean;
     piiWarning?: string;
+    fallbackNotice?: string;
   } | null>(null);
 
   const [cscTicket, setCscTicket] = useState<string | null>(null);
@@ -147,6 +149,7 @@ export default function HomePage() {
     if (!freeText.trim()) return;
     setLoadingIntake(true);
     setPiiWarning("");
+    setIntakeNotice("");
     try {
       const res = await fetch("/api/assistant", {
         method: "POST",
@@ -154,6 +157,11 @@ export default function HomePage() {
         body: JSON.stringify({ mode: "intake", text: freeText, language }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setIntakeNotice(data.error || "Please wait a moment and try again.");
+        return;
+      }
+      if (data.fallbackNotice) setIntakeNotice(data.fallbackNotice);
       if (data.piiWarning) setPiiWarning(data.piiWarning);
       if (data.extracted) {
         setProfile((prev) => ({ ...prev, ...data.extracted }));
@@ -239,7 +247,15 @@ export default function HomePage() {
         body: JSON.stringify({ mode: "qa", text: qaInput, language }),
       });
       const data = await res.json();
-      setQaResult(data);
+      if (!res.ok) {
+        setQaResult({
+          answer: data.error || "Please wait a moment and try again.",
+          citations: [],
+          uncertain: true,
+        });
+      } else {
+        setQaResult(data);
+      }
     } finally {
       setQaLoading(false);
     }
@@ -383,6 +399,11 @@ export default function HomePage() {
             </div>
           )}
         </div>
+        {intakeNotice && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+            {intakeNotice}
+          </div>
+        )}
       </section>
 
       {/* Step 2: Structured Confirmation Form */}
@@ -707,6 +728,11 @@ export default function HomePage() {
 
         {qaResult && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-sm">
+            {qaResult.fallbackNotice && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+                {qaResult.fallbackNotice}
+              </p>
+            )}
             {qaResult.piiWarning && (
               <p className="text-xs font-semibold text-rose-700">
                 {qaResult.piiWarning}

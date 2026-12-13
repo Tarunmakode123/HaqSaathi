@@ -15,6 +15,12 @@ const LANGUAGE_LABEL: Record<Language, string> = {
   mr: "simple Marathi (Devanagari)",
 };
 
+export const AI_FALLBACK_NOTICE: Record<Language, string> = {
+  en: "AI service is busy, showing rule-based results.",
+  hi: "AI सेवा अभी व्यस्त है, नियमों पर आधारित परिणाम दिखाए जा रहे हैं।",
+  mr: "AI सेवा सध्या व्यस्त आहे, नियमांवर आधारित परिणाम दाखवत आहोत.",
+};
+
 /**
  * Extracts partial CitizenProfile fields from free-form speech/text
  * without ever asking for Aadhaar, bank account, or OTP.
@@ -26,6 +32,8 @@ export async function extractProfileFromText(
   extracted: Partial<CitizenProfile>;
   confirmationPrompt: string;
   piiWarning?: string;
+  fallback?: boolean;
+  fallbackNotice?: string;
 }> {
   const pii = scanAndSanitizePii(userText);
   const cleanText = pii.sanitizedText;
@@ -79,6 +87,8 @@ Return ONLY valid JSON with optional keys:
     extracted: fallback,
     confirmationPrompt: defaultConfirmationPrompt(fallback, language),
     piiWarning: pii.hasSensitivePii ? pii.warningMessage[language] : undefined,
+    fallback: true,
+    fallbackNotice: AI_FALLBACK_NOTICE[language],
   };
 }
 
@@ -162,6 +172,8 @@ export async function answerWithRag(
   citations: Array<{ schemeName: string; officialUrl: string; lastVerified: string }>;
   uncertain: boolean;
   piiWarning?: string;
+  fallback?: boolean;
+  fallbackNotice?: string;
 }> {
   const pii = scanAndSanitizePii(question);
   const chunks = retrieveOfficialChunks(pii.sanitizedText, language, 4);
@@ -225,6 +237,8 @@ Citizen Question: "${pii.sanitizedText}"`,
     citations,
     uncertain: false,
     piiWarning: pii.hasSensitivePii ? pii.warningMessage[language] : undefined,
+    fallback: true,
+    fallbackNotice: AI_FALLBACK_NOTICE[language],
   };
 }
 
@@ -329,6 +343,8 @@ function fallbackLetterExplanation(
       deadline: "15 दिनों के भीतर जमा करें",
       suggestCscHandoff: true,
       disclaimer: "यह केवल मार्गदर्शन है। अंतिम निर्णय संबंधित सरकारी विभाग का होगा।",
+      fallback: true,
+      fallbackNotice: AI_FALLBACK_NOTICE.hi,
     };
   }
 
@@ -349,6 +365,8 @@ function fallbackLetterExplanation(
       deadline: "१५ दिवसांच्या आत जमा करा",
       suggestCscHandoff: true,
       disclaimer: "हे फक्त मार्गदर्शन आहे. अंतिम निर्णय संबंधित सरकारी विभागाचा राहील.",
+      fallback: true,
+      fallbackNotice: AI_FALLBACK_NOTICE.mr,
     };
   }
 
@@ -369,5 +387,7 @@ function fallbackLetterExplanation(
     suggestCscHandoff: true,
     disclaimer:
       "Guidance only. Final eligibility decision rests with the government department.",
+    fallback: true,
+    fallbackNotice: AI_FALLBACK_NOTICE.en,
   };
 }

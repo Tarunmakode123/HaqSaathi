@@ -1,10 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import {
   matchCitizenToSchemes,
   parseSmsEligibilityCommand,
 } from "@/lib/rules-engine";
 import { findApplicationById } from "@/lib/supabase";
 import { Language } from "@/types/haqsaathi";
+
+const SmsSchema = z.object({
+  text: z.string().max(1000).optional().default(""),
+  language: z.enum(["en", "hi", "mr"]).default("en"),
+});
+
+const BAD_INPUT_MESSAGES: Record<Language, string> = {
+  en: "SMS text must be 1000 characters or fewer.",
+  hi: "SMS संदेश 1000 अक्षरों से अधिक नहीं होना चाहिए।",
+  mr: "SMS मजकूर 1000 अक्षरांपेक्षा जास्त नसावा.",
+};
 
 /**
  * Offline SMS Gateway Webhook (Twilio / MSG91 / Gupshup compatible + Web SMS Simulator).
@@ -13,10 +26,26 @@ import { Language } from "@/types/haqsaathi";
  *   STATUS HS-1042
  */
 export async function POST(req: NextRequest) {
+  let lang: Language = "en";
   try {
     const body = (await req.json()) as { text?: string; language?: Language };
-    const raw = (body.text ?? "").trim();
-    const lang: Language = body.language ?? "en";
+    if (body?.language === "hi" || body?.language === "mr" || body?.language === "en") {
+      lang = body.language;
+    }
+
+    const limited = enforceRateLimit(req, "webhooks-sms", 30, lang);
+    if (limited) return limited;
+
+    const parsed = SmsSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: BAD_INPUT_MESSAGES[lang] },
+        { status: 400 }
+      );
+    }
+
+    const raw = parsed.data.text.trim();
+    lang = parsed.data.language;
 
     if (!raw) {
       return NextResponse.json(
@@ -78,9 +107,10 @@ export async function POST(req: NextRequest) {
         "HaqSaathi SMS Help: Reply 'ELIGIBLE 64 F WIDOW' to check schemes or 'STATUS HS-1042' to track your application.",
     });
   } catch {
-    return NextResponse.json(
-      { error: "SMS command failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      reply:
+        "HaqSaathi SMS: Service is busy right now. Please try again shortly or visit your nearest CSC.",
+      fallback: true,
+    });
   }
 }
