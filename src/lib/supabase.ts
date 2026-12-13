@@ -27,7 +27,7 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   return cachedClient;
 }
 
-// In-memory fallback stores for local/demo use before Supabase env vars are added
+// In-memory fallback stores for local/demo use when Supabase is unavailable
 const memoryApplications = new Map<string, ApplicationRecord>(
   INITIAL_APPLICATIONS.map((app) => [app.applicationId.toUpperCase(), app])
 );
@@ -53,7 +53,9 @@ export async function findApplicationById(
       .eq("application_id", normalized)
       .maybeSingle();
 
-    if (!error && data) {
+    if (error) {
+      console.warn("Supabase select error:", error.code ?? "DB_SELECT_ERROR");
+    } else if (data) {
       return {
         applicationId: data.application_id,
         schemeId: data.scheme_id,
@@ -93,7 +95,7 @@ export async function listApplications(): Promise<ApplicationRecord[]> {
 
 export async function createCscHandoff(
   payload: Omit<CSCHandoffRecord, "id" | "ticketCode" | "status" | "createdAt">
-): Promise<CSCHandoffRecord> {
+): Promise<{ handoff: CSCHandoffRecord; savedTemporarily: boolean }> {
   const ticketCode = `CSC-${payload.state.slice(0, 2).toUpperCase()}-${Math.floor(
     100 + Math.random() * 900
   )}`;
@@ -105,9 +107,10 @@ export async function createCscHandoff(
     createdAt: new Date().toISOString(),
   };
 
+  let savedTemporarily = true;
   const supabase = getSupabaseAdmin();
   if (supabase) {
-    await supabase.from("csc_handoffs").insert({
+    const { error } = await supabase.from("csc_handoffs").insert({
       ticket_code: record.ticketCode,
       language: record.language,
       state: record.state,
@@ -117,10 +120,16 @@ export async function createCscHandoff(
       candidate_schemes: record.candidateSchemes,
       status: record.status,
     });
+
+    if (error) {
+      console.warn("Supabase insert error:", error.code ?? "DB_INSERT_ERROR");
+    } else {
+      savedTemporarily = false;
+    }
   }
 
   memoryHandoffs.unshift(record);
-  return record;
+  return { handoff: record, savedTemporarily };
 }
 
 export async function listCscHandoffs(): Promise<CSCHandoffRecord[]> {
@@ -132,7 +141,9 @@ export async function listCscHandoffs(): Promise<CSCHandoffRecord[]> {
       .order("created_at", { ascending: false })
       .limit(25);
 
-    if (!error && data && data.length > 0) {
+    if (error) {
+      console.warn("Supabase select error:", error.code ?? "DB_SELECT_ERROR");
+    } else if (data && data.length > 0) {
       return data.map((row) => ({
         id: row.id,
         ticketCode: row.ticket_code,
@@ -155,21 +166,29 @@ export async function recordErrorReport(input: {
   language: Language;
   description: string;
 }) {
+  let savedTemporarily = true;
   const supabase = getSupabaseAdmin();
   if (supabase) {
-    await supabase.from("error_reports").insert({
+    const { error } = await supabase.from("error_reports").insert({
       scheme_id: input.schemeId ?? null,
       language: input.language,
       description: input.description,
     });
+
+    if (error) {
+      console.warn("Supabase insert error:", error.code ?? "DB_INSERT_ERROR");
+    } else {
+      savedTemporarily = false;
+    }
   }
+
   const entry = {
     id: `err-${Date.now()}`,
     ...input,
     createdAt: new Date().toISOString(),
   };
   memoryErrorReports.unshift(entry);
-  return entry;
+  return { report: entry, savedTemporarily };
 }
 
 export async function getDistrictAwarenessStats() {

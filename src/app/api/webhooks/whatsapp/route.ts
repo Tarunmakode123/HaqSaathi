@@ -35,6 +35,9 @@ const WhatsAppPayloadSchema = z.object({
 
 /**
  * WhatsApp Business Cloud API Webhook (Verification + Incoming Messages).
+ * NOTE: Handles incoming webhook verification and parses incoming text messages
+ * into a RAG response JSON payload, but does NOT send outbound replies back
+ * through the Meta WhatsApp Graph API yet.
  */
 export async function GET(req: NextRequest) {
   const limited = enforceRateLimit(req, "webhooks-whatsapp", 30, "en");

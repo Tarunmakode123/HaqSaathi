@@ -2,7 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import { MessageSquare, PhoneCall, Printer, WifiOff } from "lucide-react";
+import { DemoNotice } from "@/components/DemoNotice";
 import { useLanguage } from "@/context/LanguageContext";
+
+const MISSED_CALL_NOTICE = {
+  en: "Planned feature: 1800-XXX-HAQ1 is a demo number, not live yet.",
+  hi: "योजनाबद्ध सुविधा: 1800-XXX-HAQ1 एक डेमो नंबर है, अभी लाइव नहीं है।",
+  mr: "नियोजित सुविधा: 1800-XXX-HAQ1 हा डेमो नंबर आहे, सध्या थेट सुरू नाही.",
+};
 import { SCHEMES } from "@/data/schemes";
 import { Scheme } from "@/types/haqsaathi";
 
@@ -151,14 +158,20 @@ export default function OfflinePage() {
             </h2>
           </div>
 
-          <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 space-y-1.5">
-            <p className="font-bold">Toll-Free Missed Call Flow (Feature Phones)</p>
+          <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold">Toll-Free Missed Call Flow (Planned)</p>
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                Demo number, not live yet
+              </span>
+            </div>
+            <DemoNotice messages={MISSED_CALL_NOTICE} />
             <p className="text-xs">
-              1. Citizen gives a missed call to <strong>1800-XXX-HAQ1</strong>.
+              1. Citizen gives a missed call to <strong>1800-XXX-HAQ1</strong> (Demo number, not live yet).
               <br />
-              2. Automated IVR calls back in Hindi / Marathi within 10 seconds.
+              2. Planned: Automated IVR calls back in Hindi / Marathi.
               <br />
-              3. Asks 6–8 voice questions using the exact same rules engine & sends scheme summary via SMS.
+              3. Planned: Asks 6–8 voice questions using the same rules engine & sends scheme summary via SMS.
             </p>
           </div>
 

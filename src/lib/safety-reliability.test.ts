@@ -1,9 +1,11 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rateLimiter } from "./rate-limit";
 import { POST as assistantPost } from "@/app/api/assistant/route";
 import { POST as letterPost } from "@/app/api/letter/explain/route";
 import { POST as sttPost } from "@/app/api/speech/stt/route";
+import { scanAndSanitizePii } from "./pii-guard";
+import { synthesizeWithSarvam } from "./speech";
 
 function makeJsonRequest(url: string, body: unknown, ip = "10.0.0.1") {
   return new NextRequest(url, {
@@ -20,6 +22,11 @@ describe("API Safety, Rate Limiting, Input Limits & Fallbacks", () => {
   beforeEach(() => {
     rateLimiter.reset();
     vi.unstubAllEnvs();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("blocks the 21st request when rate limit is 20/min and returns Retry-After", async () => {
@@ -119,5 +126,54 @@ describe("API Safety, Rate Limiting, Input Limits & Fallbacks", () => {
     expect(data.fallbackNotice).toContain("AI service is busy");
     expect(data.extracted.age).toBe(64);
     expect(data.extracted.maritalStatus).toBe("widowed");
+  });
+
+  it("aborts Sarvam TTS after 10s timeout and returns friendly fallback notice", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("SARVAM_API_KEY", "test-sarvam-key");
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation((_url, init) => {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        });
+      });
+
+    const promise = synthesizeWithSarvam({
+      text: "Namaste",
+      language: "en",
+    });
+
+    await vi.advanceTimersByTimeAsync(10_100);
+    const result = await promise;
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(result.provider).toBe("browser-webspeech");
+    expect(result.audioBase64).toBeNull();
+    expect(result.fallbackNotice).toContain("AI service is busy");
+  });
+
+  it("does not redact a 10-digit Indian mobile number, but blocks bank account, Aadhaar, and OTP", () => {
+    const phoneResult = scanAndSanitizePii("Call me on 9876543210 for updates");
+    expect(phoneResult.hasSensitivePii).toBe(false);
+    expect(phoneResult.sanitizedText).toBe("Call me on 9876543210 for updates");
+
+    const bankResult = scanAndSanitizePii("My account number 123456789012 is SBI");
+    expect(bankResult.hasSensitivePii).toBe(true);
+    expect(bankResult.detectedTypes).toContain("bank_account");
+    expect(bankResult.sanitizedText).toContain("[REDACTED-ACCOUNT]");
+
+    const aadhaarResult = scanAndSanitizePii("Aadhaar is 1234 5678 9012");
+    expect(aadhaarResult.hasSensitivePii).toBe(true);
+    expect(aadhaarResult.detectedTypes).toContain("aadhaar");
+    expect(aadhaarResult.sanitizedText).toContain("[REDACTED-AADHAAR]");
+
+    const otpResult = scanAndSanitizePii("My OTP 482913 arrived");
+    expect(otpResult.hasSensitivePii).toBe(true);
+    expect(otpResult.detectedTypes).toContain("otp");
+    expect(otpResult.sanitizedText).toContain("[REDACTED-OTP]");
   });
 });

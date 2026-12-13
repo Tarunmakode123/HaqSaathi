@@ -30,6 +30,9 @@ create table if not exists public.schemes (
 );
 
 -- 2. RAG Knowledge Chunks from Official Scheme Guidelines
+-- NOTE: Current app retrieval (`src/lib/rag.ts`) is keyword-based over curated
+-- scheme data in `src/data/schemes.ts`. The pgvector table and RPC below are
+-- kept for planned future vector-embedding retrieval.
 create table if not exists public.scheme_chunks (
   id uuid primary key default gen_random_uuid(),
   scheme_id text not null references public.schemes(id) on delete cascade,

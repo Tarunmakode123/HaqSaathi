@@ -2,7 +2,20 @@
 
 import React, { useEffect, useState } from "react";
 import { BarChart3, ShieldCheck, Users } from "lucide-react";
+import { DemoNotice } from "@/components/DemoNotice";
 import { CSCHandoffRecord } from "@/types/haqsaathi";
+
+const ANALYTICS_DEMO_NOTICE = {
+  en: "Sample data for demonstration. Live district counts will come from anonymised pilot usage.",
+  hi: "डेमो के लिए नमूना डेटा। वास्तविक जिला आंकड़े पायलट उपयोग से आएंगे।",
+  mr: "डेमोसाठी नमुना डेटा. प्रत्यक्ष जिल्हा आकडेवारी पायलट वापरातून येईल.",
+};
+
+const QUEUE_DEMO_NOTICE = {
+  en: "Demo-only handoff queue. Real CSC routing is planned for district pilot partners.",
+  hi: "केवल डेमो सहायता कतार। वास्तविक CSC रूटिंग जिला पायलट में जोड़ी जाएगी।",
+  mr: "फक्त डेमो मदत रांग. प्रत्यक्ष CSC रूटिंग जिल्हा पायलटमध्ये जोडले जाईल.",
+};
 
 interface DistrictStat {
   state: string;
@@ -46,9 +59,11 @@ export default function CscDashboardPage() {
         <div className="flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-teal-700" />
           <h2 className="text-base font-bold text-slate-900">
-            Anonymous District Awareness Analytics (For State & NGO Partners)
+            Anonymous District Awareness Analytics (Sample Data)
           </h2>
         </div>
+
+        <DemoNotice messages={ANALYTICS_DEMO_NOTICE} />
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((row) => (
@@ -80,13 +95,15 @@ export default function CscDashboardPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-900">
-            Recent CSC Case Summaries
+            Recent CSC Case Summaries (Demo Queue)
           </h2>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
             <ShieldCheck className="h-4 w-4" />
             PII-Free Summaries
           </span>
         </div>
+
+        <DemoNotice messages={QUEUE_DEMO_NOTICE} />
 
         {loading ? (
           <p className="text-sm text-slate-500">Loading handoff queue...</p>

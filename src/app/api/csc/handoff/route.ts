@@ -76,12 +76,15 @@ export async function POST(req: NextRequest) {
     }
 
     const sanitizedReason = scanAndSanitizePii(parsed.data.reason).sanitizedText;
-    const record = await createCscHandoff({
+    const { handoff: record, savedTemporarily } = await createCscHandoff({
       ...parsed.data,
       reason: sanitizedReason,
     });
 
-    return NextResponse.json({ handoff: record }, { status: 201 });
+    return NextResponse.json(
+      { handoff: record, savedTemporarily },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json(
       { error: "Unable to create CSC handoff right now. Please try again." },

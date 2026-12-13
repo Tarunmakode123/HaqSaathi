@@ -232,7 +232,11 @@ export default function HomePage() {
     });
     const data = await res.json();
     if (data.handoff?.ticketCode) {
-      setCscTicket(data.handoff.ticketCode);
+      setCscTicket(
+        data.savedTemporarily
+          ? `${data.handoff.ticketCode} (saved temporarily)`
+          : data.handoff.ticketCode
+      );
     }
   };
 
@@ -262,7 +266,7 @@ export default function HomePage() {
   };
 
   const handleReportError = async (schemeId: string) => {
-    await fetch("/api/reports", {
+    const res = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -271,7 +275,12 @@ export default function HomePage() {
         description: `User flagged scheme ${schemeId} for rule/date review.`,
       }),
     });
-    setReportMsg(`Reported ${schemeId} for audit review. Thank you!`);
+    const data = await res.json().catch(() => ({}));
+    setReportMsg(
+      data.savedTemporarily
+        ? `Reported ${schemeId} (saved temporarily). Thank you!`
+        : `Reported ${schemeId} for audit review. Thank you!`
+    );
     setTimeout(() => setReportMsg(null), 4000);
   };
 

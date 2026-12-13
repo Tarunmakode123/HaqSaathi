@@ -56,7 +56,7 @@ const NAV_LABELS: Record<
 
 export function Navbar() {
   const pathname = usePathname();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, speechNotice, setSpeechNotice } = useLanguage();
   const t = NAV_LABELS[language];
 
   const links = [
@@ -139,6 +139,18 @@ export function Navbar() {
             );
           })}
         </nav>
+        {speechNotice && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+            <span>{speechNotice}</span>
+            <button
+              type="button"
+              onClick={() => setSpeechNotice("")}
+              className="text-amber-800 hover:underline"
+            >
+              OK
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

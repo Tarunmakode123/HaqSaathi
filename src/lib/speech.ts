@@ -1,4 +1,7 @@
+import { AI_FALLBACK_NOTICE } from "@/lib/gemini";
 import { Language } from "@/types/haqsaathi";
+
+export const SARVAM_TIMEOUT_MS = 10_000;
 
 const SARVAM_LANG_CODE: Record<Language, string> = {
   en: "en-IN",
@@ -8,18 +11,35 @@ const SARVAM_LANG_CODE: Record<Language, string> = {
 
 export interface SttResult {
   transcript: string;
-  provider: "sarvam" | "bhashini" | "fallback";
+  provider: "sarvam" | "fallback";
   languageCode: string;
+  fallbackNotice?: string;
 }
 
 export interface TtsResult {
   audioBase64: string | null;
   mimeType: string;
   provider: "sarvam" | "browser-webspeech";
+  fallbackNotice?: string;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = SARVAM_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
- * Speech-to-Text via Sarvam AI (Saaras/Saarika) with clean fallback info.
+ * Speech-to-Text via Sarvam AI (Saaras/Saarika) with 10s AbortController timeout
+ * and clean fallback info.
  */
 export async function transcribeWithSarvam(params: {
   audioBuffer: Buffer;
@@ -35,6 +55,7 @@ export async function transcribeWithSarvam(params: {
       transcript: "",
       provider: "fallback",
       languageCode,
+      fallbackNotice: AI_FALLBACK_NOTICE[params.language],
     };
   }
 
@@ -47,7 +68,7 @@ export async function transcribeWithSarvam(params: {
     formData.append("model", "saarika:v2");
     formData.append("language_code", languageCode);
 
-    const res = await fetch("https://api.sarvam.ai/speech-to-text", {
+    const res = await fetchWithTimeout("https://api.sarvam.ai/speech-to-text", {
       method: "POST",
       headers: {
         "api-subscription-key": apiKey,
@@ -70,12 +91,14 @@ export async function transcribeWithSarvam(params: {
       transcript: "",
       provider: "fallback",
       languageCode,
+      fallbackNotice: AI_FALLBACK_NOTICE[params.language],
     };
   }
 }
 
 /**
- * Text-to-Speech via Sarvam AI (Bulbul v2) with browser Web Speech fallback.
+ * Text-to-Speech via Sarvam AI (Bulbul v2) with 10s AbortController timeout
+ * and browser Web Speech fallback.
  */
 export async function synthesizeWithSarvam(params: {
   text: string;
@@ -87,11 +110,12 @@ export async function synthesizeWithSarvam(params: {
       audioBase64: null,
       mimeType: "audio/wav",
       provider: "browser-webspeech",
+      fallbackNotice: AI_FALLBACK_NOTICE[params.language],
     };
   }
 
   try {
-    const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+    const res = await fetchWithTimeout("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -117,12 +141,14 @@ export async function synthesizeWithSarvam(params: {
       audioBase64,
       mimeType: "audio/wav",
       provider: audioBase64 ? "sarvam" : "browser-webspeech",
+      fallbackNotice: audioBase64 ? undefined : AI_FALLBACK_NOTICE[params.language],
     };
   } catch {
     return {
       audioBase64: null,
       mimeType: "audio/wav",
       provider: "browser-webspeech",
+      fallbackNotice: AI_FALLBACK_NOTICE[params.language],
     };
   }
 }

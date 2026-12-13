@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { AlertTriangle, Bell, CheckCircle2, SearchCheck } from "lucide-react";
+import { DemoNotice } from "@/components/DemoNotice";
 import { useLanguage } from "@/context/LanguageContext";
 import { SpeakButton } from "@/components/VoiceRecorderButton";
 import { ApplicationRecord, ApplicationStage } from "@/types/haqsaathi";
@@ -14,6 +15,18 @@ const STAGES: Array<{ key: ApplicationStage; label: string }> = [
   { key: "approved", label: "Approved" },
   { key: "payment_started", label: "Payment Started" },
 ];
+
+const TRACK_DEMO_NOTICE = {
+  en: "Sample applications for demonstration. Real status would come from official government channels.",
+  hi: "डेमो के लिए नमूना आवेदन। वास्तविक स्थिति आधिकारिक सरकारी पोर्टल से आएगी।",
+  mr: "डेमोसाठी नमुना अर्ज. खरी स्थिती अधिकृत सरकारी पोर्टलवरून येईल.",
+};
+
+const REMINDER_DEMO_LABEL = {
+  en: "Demo: reminders are not sent yet",
+  hi: "डेमो: अभी रिमाइंडर नहीं भेजे जाते",
+  mr: "डेमो: सध्या स्मरणपत्रे पाठवली जात नाहीत",
+};
 
 export default function TrackStatusPage() {
   const { language, speakText } = useLanguage();
@@ -65,6 +78,8 @@ export default function TrackStatusPage() {
             </p>
           </div>
         </div>
+
+        <DemoNotice messages={TRACK_DEMO_NOTICE} />
 
         <div className="flex flex-wrap gap-2 text-xs">
           {["HS-1042", "HS-2088", "HS-3190"].map((sample) => (
@@ -168,15 +183,15 @@ export default function TrackStatusPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
             <span>Source: {record.sourceChannel}</span>
-            <label className="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 font-medium text-slate-400 cursor-not-allowed">
               <input
                 type="checkbox"
                 checked={reminderOptIn}
-                onChange={(e) => setReminderOptIn(e.target.checked)}
-                className="rounded border-slate-300 text-teal-700"
+                disabled
+                className="rounded border-slate-300 text-slate-400"
               />
-              <Bell className="h-3.5 w-3.5 text-teal-700" />
-              Consent to SMS deadline & annual renewal reminders
+              <Bell className="h-3.5 w-3.5 text-slate-400" />
+              {REMINDER_DEMO_LABEL[language]}
             </label>
           </div>
         </div>

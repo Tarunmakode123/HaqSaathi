@@ -8,6 +8,8 @@ interface LanguageContextValue {
   setLanguage: (lang: Language) => void;
   speakText: (text: string) => Promise<void>;
   isSpeaking: boolean;
+  speechNotice: string;
+  setSpeechNotice: (msg: string) => void;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(
@@ -23,6 +25,7 @@ const BROWSER_LANG: Record<Language, string> = {
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("hi");
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechNotice, setSpeechNotice] = useState("");
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -45,7 +48,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const data = (await res.json()) as {
           audioBase64: string | null;
           mimeType: string;
+          fallbackNotice?: string;
         };
+        if (data.fallbackNotice) {
+          setSpeechNotice(data.fallbackNotice);
+        } else {
+          setSpeechNotice("");
+        }
         if (data.audioBase64) {
           const audio = new Audio(
             `data:${data.mimeType};base64,${data.audioBase64}`
@@ -75,7 +84,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LanguageContext.Provider
-      value={{ language, setLanguage, speakText, isSpeaking }}
+      value={{
+        language,
+        setLanguage,
+        speakText,
+        isSpeaking,
+        speechNotice,
+        setSpeechNotice,
+      }}
     >
       {children}
     </LanguageContext.Provider>

@@ -42,8 +42,9 @@ function tokenize(text: string): string[] {
 }
 
 /**
- * Retrieves verified scheme chunks from official scheme data with source URLs.
- * Guarantees citations and returns empty when no official match clears the threshold.
+ * Keyword-based retrieval over curated scheme data in `src/data/schemes.ts`.
+ * Returns official source URLs and returns empty when no scheme clears the threshold.
+ * (pgvector embeddings in Supabase are planned future work.)
  */
 export function retrieveOfficialChunks(
   query: string,

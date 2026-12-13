@@ -3,10 +3,33 @@ import { retrieveOfficialChunks } from "@/lib/rag";
 import { scanAndSanitizePii } from "@/lib/pii-guard";
 import { CitizenProfile, Language, LetterExplanation } from "@/types/haqsaathi";
 
+export const GEMINI_TIMEOUT_MS = 8000;
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
   return new GoogleGenAI({ apiKey });
+}
+
+async function withGeminiTimeout<T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  timeoutMs = GEMINI_TIMEOUT_MS
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Gemini request timed out"));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([run(controller.signal), timeoutPromise]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 const LANGUAGE_LABEL: Record<Language, string> = {
@@ -41,9 +64,10 @@ export async function extractProfileFromText(
 
   if (client) {
     try {
-      const response = await client.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `Extract any welfare eligibility attributes from this citizen message.
+      const response = await withGeminiTimeout((signal) =>
+        client.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: `Extract any welfare eligibility attributes from this citizen message.
 Message: "${cleanText}"
 
 Return ONLY valid JSON with optional keys:
@@ -61,10 +85,12 @@ Return ONLY valid JSON with optional keys:
   "hasGirlChild": boolean,
   "confirmationPrompt": string (a warm 1-2 sentence confirmation in ${LANGUAGE_LABEL[language]} repeating back what was understood and asking if it is correct)
 }`,
-        config: {
-          responseMimeType: "application/json",
-        },
-      });
+          config: {
+            responseMimeType: "application/json",
+            abortSignal: signal,
+          },
+        })
+      );
 
       const raw = response.text ?? "{}";
       const parsed = JSON.parse(raw);
@@ -205,9 +231,10 @@ export async function answerWithRag(
         .map((c, idx) => `[${idx + 1}] ${c.text} (Source: ${c.officialUrl})`)
         .join("\n");
 
-      const response = await client.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `You are HaqSaathi, a responsible AI welfare guide for Indian citizens.
+      const response = await withGeminiTimeout((signal) =>
+        client.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: `You are HaqSaathi, a responsible AI welfare guide for Indian citizens.
 Answer the citizen's question in ${LANGUAGE_LABEL[language]} using ONLY the official scheme facts below.
 Rules:
 - Never invent numbers, deadlines, or rules not in the context.
@@ -219,7 +246,11 @@ Official Context:
 ${context}
 
 Citizen Question: "${pii.sanitizedText}"`,
-      });
+          config: {
+            abortSignal: signal,
+          },
+        })
+      );
 
       return {
         answer: response.text || chunks[0].text,
@@ -289,13 +320,16 @@ Return ONLY valid JSON:
         parts.push({ text: `Letter text:\n${cleanPasted}` });
       }
 
-      const response = await client.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: parts,
-        config: {
-          responseMimeType: "application/json",
-        },
-      });
+      const response = await withGeminiTimeout((signal) =>
+        client.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: parts,
+          config: {
+            responseMimeType: "application/json",
+            abortSignal: signal,
+          },
+        })
+      );
 
       const parsed = JSON.parse(response.text ?? "{}");
       return {

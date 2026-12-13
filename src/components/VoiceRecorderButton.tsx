@@ -22,7 +22,7 @@ const SPEECH_LANG: Record<Language, string> = {
 };
 
 export function VoiceRecorderButton({ onTranscript }: VoiceRecorderButtonProps) {
-  const { language } = useLanguage();
+  const { language, setSpeechNotice } = useLanguage();
   const [recording, setRecording] = useState(false);
   const [processing, setProcessing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -54,7 +54,15 @@ export function VoiceRecorderButton({ onTranscript }: VoiceRecorderButtonProps) 
             body: formData,
           });
           if (res.ok) {
-            const data = (await res.json()) as { transcript?: string };
+            const data = (await res.json()) as {
+              transcript?: string;
+              fallbackNotice?: string;
+            };
+            if (data.fallbackNotice) {
+              setSpeechNotice(data.fallbackNotice);
+            } else {
+              setSpeechNotice("");
+            }
             if (data.transcript && data.transcript.trim()) {
               onTranscript(data.transcript.trim());
               setProcessing(false);

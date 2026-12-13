@@ -37,13 +37,16 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanDesc = scanAndSanitizePii(parsed.data.description).sanitizedText;
-    const saved = await recordErrorReport({
+    const { report: saved, savedTemporarily } = await recordErrorReport({
       schemeId: parsed.data.schemeId,
       language: parsed.data.language,
       description: cleanDesc,
     });
 
-    return NextResponse.json({ report: saved }, { status: 201 });
+    return NextResponse.json(
+      { report: saved, savedTemporarily },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({
       report: { id: `err-local-${Date.now()}`, savedLocally: true },
