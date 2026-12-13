@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description:
     "Check eligible government welfare schemes in Hindi, Marathi, and English with official citations, offline SMS mode, letter explanation, and CSC handoff.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export const viewport: Viewport = {

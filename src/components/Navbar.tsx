@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { HaqSaathiLogo } from "@/components/HaqSaathiLogo";
 import { STRINGS } from "@/i18n/strings";
 
 export function Navbar() {
@@ -30,10 +31,8 @@ export function Navbar() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto max-w-6xl px-3 py-2.5 sm:px-4 sm:py-3">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-teal-700 text-base sm:text-lg font-bold text-white shadow-sm">
-                ह
-              </div>
+            <Link href="/" className="flex items-center gap-2.5">
+              <HaqSaathiLogo size={38} />
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900">

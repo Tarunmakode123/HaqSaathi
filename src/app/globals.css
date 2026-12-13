@@ -6,7 +6,7 @@
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at top right, #ecfdf5 0%, #f8fafc 42%, #f1f5f9 100%);
   color: var(--foreground);
   font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
