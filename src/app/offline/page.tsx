@@ -104,22 +104,28 @@ export default function OfflinePage() {
             </button>
           </div>
 
-          <div className="h-56 overflow-y-auto rounded-xl bg-slate-900 p-4 space-y-2.5 text-xs">
-            <div className="max-w-[85%] rounded-xl px-3 py-2 bg-slate-800 text-slate-100 break-words">
-              {STRINGS.offline_sms_welcome[language]}
+          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-inner">
+            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2 text-[11px] font-semibold text-slate-300">
+              <span>HaqSaathi SMS</span>
+              <span className="text-emerald-400">● Rules Engine Live</span>
             </div>
-            {smsLog.map((msg, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] rounded-xl px-3 py-2 break-words ${
-                  msg.from === "user"
-                    ? "ml-auto bg-teal-600 text-white"
-                    : "bg-slate-800 text-slate-100"
-                }`}
-              >
-                {msg.text}
+            <div className="h-56 overflow-y-auto p-4 space-y-2.5 text-xs">
+              <div className="max-w-[85%] rounded-2xl rounded-tl-xs px-3.5 py-2.5 bg-slate-800 text-slate-100 break-words">
+                {STRINGS.offline_sms_welcome[language]}
               </div>
-            ))}
+              {smsLog.map((msg, i) => (
+                <div
+                  key={i}
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 break-words ${
+                    msg.from === "user"
+                      ? "ml-auto rounded-tr-xs bg-teal-600 text-white"
+                      : "rounded-tl-xs bg-slate-800 text-slate-100"
+                  }`}
+                >
+                  {msg.text}
+                </div>
+              ))}
+            </div>
           </div>
 
           <form

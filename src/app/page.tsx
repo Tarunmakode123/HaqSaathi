@@ -296,23 +296,41 @@ export default function HomePage() {
       </div>
 
       {/* Hero Section */}
-      <section className="rounded-2xl bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 p-5 sm:p-8 text-white shadow-lg ring-1 ring-white/10">
-        <div className="max-w-3xl space-y-3">
-          <div className="flex items-center gap-3">
-            <HaqSaathiLogo size={46} className="ring-2 ring-white/25 rounded-2xl" />
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 p-5 sm:p-8 text-white shadow-xl ring-1 ring-white/15">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-400/15 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl" />
+
+        <div className="relative max-w-3xl space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <HaqSaathiLogo size={48} className="ring-2 ring-white/30 rounded-2xl shadow-md" />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs border border-white/15">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               Voice-First AI • Exact Rules Engine • Official Citations
             </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">
             {t.heroTitle}
           </h1>
-          <p className="text-sm sm:text-base text-teal-100">{t.heroSub}</p>
+          <p className="text-sm sm:text-base text-teal-50/90 max-w-2xl leading-relaxed">
+            {t.heroSub}
+          </p>
+
+          {/* 3-Step Visual Journey Strip */}
+          <div className="grid grid-cols-3 gap-2 pt-1 max-w-xl text-[11px] sm:text-xs font-semibold">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-2 backdrop-blur-xs">
+              <span className="text-amber-300">01</span> Speak / Type
+            </div>
+            <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-2 backdrop-blur-xs">
+              <span className="text-amber-300">02</span> Confirm Facts
+            </div>
+            <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-2 backdrop-blur-xs">
+              <span className="text-amber-300">03</span> Claim Rights
+            </div>
+          </div>
         </div>
 
         {/* Quick Demo Profiles */}
-        <div className="mt-5 flex flex-wrap gap-2 text-xs">
+        <div className="relative mt-5 flex flex-wrap gap-2 text-xs">
           <button
             type="button"
             onClick={() => {
@@ -321,7 +339,7 @@ export default function HomePage() {
               );
               setProfile(DEFAULT_PROFILE);
             }}
-            className="rounded-lg bg-white/15 px-3 py-1.5 font-medium hover:bg-white/25 transition"
+            className="min-h-[36px] rounded-full bg-white/15 border border-white/20 px-3.5 py-1.5 font-semibold hover:bg-white/25 transition"
           >
             Sample: 64yo Widow Farm Worker (MH)
           </button>
@@ -343,7 +361,7 @@ export default function HomePage() {
                 hasDisability: false,
               });
             }}
-            className="rounded-lg bg-white/15 px-3 py-1.5 font-medium hover:bg-white/25 transition"
+            className="min-h-[36px] rounded-full bg-white/15 border border-white/20 px-3.5 py-1.5 font-semibold hover:bg-white/25 transition"
           >
             Sample: Small Farmer (MH)
           </button>
@@ -363,7 +381,7 @@ export default function HomePage() {
                 hasDisability: false,
               });
             }}
-            className="rounded-lg bg-white/15 px-3 py-1.5 font-medium hover:bg-white/25 transition"
+            className="min-h-[36px] rounded-full bg-white/15 border border-white/20 px-3.5 py-1.5 font-semibold hover:bg-white/25 transition"
           >
             Sample: Student (MP)
           </button>
@@ -371,11 +389,16 @@ export default function HomePage() {
       </section>
 
       {/* Step 1: Voice / Text Intake */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            {t.voiceLabel}
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
+              1
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              {t.voiceLabel}
+            </h2>
+          </div>
           <VoiceRecorderButton
             onTranscript={(spoken) =>
               setFreeText((prev) => (prev ? `${prev} ${spoken}` : spoken))
@@ -388,7 +411,7 @@ export default function HomePage() {
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           placeholder={t.voicePlaceholder}
-          className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
+          className="w-full rounded-xl border border-slate-300 bg-slate-50/60 p-3.5 text-sm focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 transition"
         />
 
         {piiWarning && (
@@ -422,10 +445,15 @@ export default function HomePage() {
       </section>
 
       {/* Step 2: Structured Confirmation Form */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4">
-          {t.confirmTitle}
-        </h2>
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm">
+        <div className="flex items-center gap-2.5 mb-4">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
+            2
+          </span>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            {t.confirmTitle}
+          </h2>
+        </div>
 
         <form onSubmit={handleMatchSchemes} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -687,29 +715,34 @@ export default function HomePage() {
                     />
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    <span>{scheme.level}</span>
+                    <span>•</span>
+                    <span>{scheme.category}</span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                     {scheme.name[language]}
                   </h3>
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm text-slate-700 leading-relaxed">
                     {scheme.benefitSummary[language]}
                   </p>
 
-                  <div className="rounded-xl bg-slate-50 p-3 text-xs space-y-1.5">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 text-xs space-y-2">
                     <p>
-                      <strong className="text-slate-800">Why matched:</strong>{" "}
-                      {reasons.join(" • ")}
+                      <strong className="text-slate-900">Why matched:</strong>{" "}
+                      <span className="text-slate-700">{reasons.join(" • ")}</span>
                     </p>
                     <p>
-                      <strong className="text-slate-800">Documents:</strong>{" "}
-                      {scheme.documentsRequired[language].join(", ")}
+                      <strong className="text-slate-900">Documents:</strong>{" "}
+                      <span className="text-slate-700">{scheme.documentsRequired[language].join(", ")}</span>
                     </p>
                     <p>
-                      <strong className="text-slate-800">Where to apply:</strong>{" "}
-                      {scheme.whereToApply[language]}
+                      <strong className="text-slate-900">Where to apply:</strong>{" "}
+                      <span className="text-slate-700">{scheme.whereToApply[language]}</span>
                     </p>
                     <p>
-                      <strong className="text-slate-800">Deadline:</strong>{" "}
-                      {scheme.deadlineInfo[language]}
+                      <strong className="text-slate-900">Deadline:</strong>{" "}
+                      <span className="text-slate-700">{scheme.deadlineInfo[language]}</span>
                     </p>
                   </div>
                 </div>

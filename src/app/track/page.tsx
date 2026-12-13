@@ -129,24 +129,34 @@ export default function TrackStatusPage() {
           </div>
 
           {/* 6-step Progress Line */}
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
             {stages.map((stage, idx) => {
               const completed = idx <= currentIndex;
+              const isCurrent = idx === currentIndex;
               return (
                 <div
                   key={stage.key}
-                  className={`rounded-xl border p-2.5 text-center text-xs font-semibold ${
-                    completed
+                  className={`rounded-xl border p-3 text-center text-xs font-semibold transition ${
+                    isCurrent
+                      ? "border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-200 shadow-xs"
+                      : completed
                       ? "border-emerald-300 bg-emerald-50 text-emerald-900"
                       : "border-slate-200 bg-slate-50 text-slate-400"
                   }`}
                 >
-                  <div className="mb-1 flex justify-center">
+                  <div className="mb-1.5 flex justify-center">
                     <CheckCircle2
-                      className={`h-4 w-4 ${
-                        completed ? "text-emerald-600" : "text-slate-300"
+                      className={`h-5 w-5 ${
+                        isCurrent
+                          ? "text-teal-700"
+                          : completed
+                          ? "text-emerald-600"
+                          : "text-slate-300"
                       }`}
                     />
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider opacity-70 mb-0.5">
+                    0{idx + 1}
                   </div>
                   {stage.label}
                 </div>
