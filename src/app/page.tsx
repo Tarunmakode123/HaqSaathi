@@ -397,7 +397,7 @@ export default function HomePage() {
             type="button"
             onClick={handleUnderstand}
             disabled={loadingIntake || !freeText.trim()}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
           >
             {loadingIntake ? "..." : t.understandBtn}
           </button>
@@ -582,7 +582,7 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={loadingMatch}
-              className="rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white hover:bg-teal-800 shadow-sm transition disabled:opacity-60"
+              className="w-full sm:w-auto min-h-[46px] rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white hover:bg-teal-800 shadow-sm transition disabled:opacity-60"
             >
               {loadingMatch ? "Checking..." : t.checkBtn}
             </button>
@@ -590,7 +590,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleCscHandoff}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
             >
               <UserCheck className="h-4 w-4 text-teal-700" />
               {t.cscBtn}

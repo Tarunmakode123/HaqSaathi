@@ -123,7 +123,7 @@ export function VoiceRecorderButton({ onTranscript }: VoiceRecorderButtonProps) 
       type="button"
       onClick={recording ? stopRecording : startRecording}
       disabled={processing}
-      className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition shadow-sm ${
+      className={`min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition shadow-sm ${
         recording
           ? "bg-rose-600 text-white animate-pulse hover:bg-rose-700"
           : "bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-60"
@@ -160,7 +160,7 @@ export function SpeakButton({
       type="button"
       onClick={() => speakText(text)}
       disabled={isSpeaking}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition disabled:opacity-60"
+      className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition disabled:opacity-60"
     >
       <Volume2 className="h-3.5 w-3.5" />
       {label || defaultLabel}
