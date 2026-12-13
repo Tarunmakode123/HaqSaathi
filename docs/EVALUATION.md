@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Deterministic Rules Engine Accuracy (`eval/profiles.json`)
+## 1. Consistency of the rules engine with team-authored expected lists (not independent verification) (`eval/profiles.json`)
 
 - **Profiles evaluated:** 40 (40/40 exact profile matches)
 - **Precision:** 100.0% (263 TP, 0 FP)

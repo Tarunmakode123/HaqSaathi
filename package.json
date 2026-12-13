@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "eval:review-sheet": "tsx eval/review-sheet.ts",
+    "eval:compare": "tsx eval/compare-review.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

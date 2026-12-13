@@ -25,6 +25,12 @@
 - Covers 40 citizen eligibility profiles (Maharashtra & Madhya Pradesh), 30 spoken Hindi/Marathi/English utterances, and 20 safety/grounding probes.
 - **Honesty note:** Expected answers in `eval/profiles.json` are curated from official scheme guidelines (`reviewedBy: null`) and have **not yet been reviewed by an external domain expert**.
 
+## Expert review
+- Generate a blind review pack with `npm run eval:review-sheet`, which writes `eval/review/reviewer-sheet.csv` (without expected answers or engine output) and `eval/review/scheme-list.csv`.
+- An external reviewer (such as a CSC operator or social worker) fills in their name/role in the top header line and lists eligible schemes per profile.
+- Run `npm run eval:compare -- <reviewed.csv>` to compare the reviewer's decisions directly against the rules engine and generate `docs/EXPERT-REVIEW.md`.
+- **Status:** No external review has been completed until `docs/EXPERT-REVIEW.md` exists.
+
 ## Deploy on Vercel
 1. Connect this GitHub repository to **Vercel** (Add New Project → Import).
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor.

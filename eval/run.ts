@@ -269,7 +269,7 @@ async function main() {
     "",
     "---",
     "",
-    "## 1. Deterministic Rules Engine Accuracy (`eval/profiles.json`)",
+    "## 1. Consistency of the rules engine with team-authored expected lists (not independent verification) (`eval/profiles.json`)",
     "",
     `- **Profiles evaluated:** ${rulesRes.totalProfiles} (${rulesRes.exactProfiles}/${rulesRes.totalProfiles} exact profile matches)`,
     `- **Precision:** ${(rulesRes.precision * 100).toFixed(1)}% (${rulesRes.tp} TP, ${rulesRes.fp} FP)`,
